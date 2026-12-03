@@ -24,8 +24,8 @@ function workItem(w) {
 }
 
 function sortedWorks() {
-  // Pinned entries ("pinned: true" in data/works.js) always come first, then newest first.
-  return [...WORKS].sort((a, b) => (b.pinned === true) - (a.pinned === true) || b.date.localeCompare(a.date));
+  // Hidden entries stay in the source for later. Pinned entries come first, then newest first.
+  return WORKS.filter(w => !w.hidden).sort((a, b) => (b.pinned === true) - (a.pinned === true) || b.date.localeCompare(a.date));
 }
 
 // Home page: three most recent entries
@@ -38,8 +38,8 @@ if (recentList) {
 const workList = document.getElementById("work-list");
 if (workList) {
   const tabs = document.querySelectorAll("[data-filter]");
-  const hashToFilter = { "#projects": "project", "#notes": "note", "#games": "game" };
-  const filterToHash = { project: "#projects", note: "#notes", game: "#games" };
+  const hashToFilter = { "#projects": "project", "#games": "game" };
+  const filterToHash = { project: "#projects", game: "#games" };
 
   function show(filter) {
     const items = sortedWorks().filter(w => filter === "all" || w.type === filter);

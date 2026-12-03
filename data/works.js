@@ -1,6 +1,18 @@
 // Data for all projects and notes. To add an entry, insert it at the top of the array (see CLAUDE.md).
 const WORKS = [
   {
+    id: "league-of-legends-team",
+    type: "game",
+    title: "League of Legends Team Builder",
+    summary: "A League of Legends team builder with Riot ID or screenshot import, role-aware grouping, and multiple game modes.",
+    tags: ["League of Legends", "Team Builder", "Screenshot Import"],
+    date: "2026-12-03",
+    link: "https://hting27.github.io/League-of-Legends-team/",
+    external: true,
+    image: "images/league-of-legends-team-1.jpg",
+    imageAlt: "League of Legends team builder with grouping preferences, server selection, and screenshot import."
+  },
+  {
     id: "pixel-dash",
     type: "game",
     title: "Pixel Dash",
@@ -69,6 +81,7 @@ const WORKS = [
   {
     id: "ai-agent-patterns",
     type: "note",
+    hidden: true,
     title: "Three AI Agent Design Patterns",
     summary: "The concepts behind Reflection, Tool Use and Planning, and how they differ.",
     tags: ["AI Agents", "Course Notes"],

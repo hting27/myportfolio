@@ -6,7 +6,7 @@
 
 這是我的個人作品集網站，用來整理課程中完成的程式專案與學習筆記。
 - 首頁（index.html）：自我介紹、最近更新，並提供按鈕連到作品頁。
-- 作品頁（projects.html）：列出所有作品，可依 All／Projects／Games／Notes 切換；Games 可透過 `projects.html#games` 直接開啟。
+- 作品頁（projects.html）：標題與全站導覽使用 Projects，可依 All／Projects／Games 切換；Games 可透過 `projects.html#games` 直接開啟。
 - 內容頁（works/*.html）：每則作品或筆記的詳細內容。
 
 網站是純靜態 HTML／CSS／JavaScript，不使用任何框架或建置工具，直接開啟 index.html 即可瀏覽。
@@ -67,6 +67,7 @@ my-portfolio/
    ```
    選填欄位：`award: "獎項名稱"` 會在列表顯示獎盃圖示與獎項；`pinned: true` 會讓該則固定顯示在列表最上方（目前釘選 LINEBYE）。
    日期顯示：`date` 僅供排序，列表預設不顯示日期。只有 LINEBYE 設定 `showDate: true` 並保留內容頁的日期；其他作品、筆記與遊戲不顯示日期。新增內容頁時，`.detail__meta` 只填標籤，不加入日期。
+   暫時隱藏：設定 `hidden: true`，作品不會出現在首頁或任何篩選列表，但保留資料與內容頁。目前 Notes 分類暫時隱藏，既有筆記已設為隱藏；新增筆記也請設定 `hidden: true`，除非使用者要求恢復顯示。
 4. 不需要修改 index.html 或 projects.html，列表會自動更新。
 
 ### 新增已部署的遊戲
@@ -74,7 +75,7 @@ my-portfolio/
 - 在 `data/works.js` 新增 `type: "game"` 的項目，`link` 填入遊戲的完整 HTTPS 網址，不需另外建立作品內容頁。
 - 設定 `external: true`，連結會以新分頁開啟。`title`、`summary`、`tags` 使用英文，只描述已確認的功能。
 - `date` 記錄加入作品集的日期；`image` 填入 `images/<id>-1.jpg` 等實際截圖路徑，`imageAlt` 填入英文畫面說明。
-- 沿用現有的 `award` 與 `pinned` 規則。確認 All、Projects、Games、Notes 篩選與首頁列表皆正常。
+- 沿用現有的 `award`、`pinned` 與 `hidden` 規則。確認 All、Projects、Games 篩選與首頁列表皆正常。
 - 若修改共用 CSS、JS 或作品資料，請同步更新 `index.html` 與 `projects.html` 引用檔案的 `?v=` 版本，避免舊快取造成新分類無法顯示。
 
 ## 6. AI 修改時必須遵守的規則
