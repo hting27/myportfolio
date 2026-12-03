@@ -7,6 +7,7 @@
 這是我的個人作品集網站，用來整理課程中完成的程式專案與學習筆記。
 - 首頁（index.html）：自我介紹、最近更新，並提供按鈕連到作品頁。
 - 作品頁（projects.html）：標題與全站導覽使用 Projects，可依 All／Projects／Games／Tools 切換；Games 與 Tools 可透過 `projects.html#games` 與 `projects.html#tools` 直接開啟。
+- 聯絡頁（contact.html）：只呈現 Gmail 的 mailto 連結，不新增電話、履歷下載、表單或其他聯絡方式。全站導覽包含 Home、Projects、Contact。
 - 內容頁（works/*.html）：每則作品或筆記的詳細內容。
 
 網站是純靜態 HTML／CSS／JavaScript，不使用任何框架或建置工具，直接開啟 index.html 即可瀏覽。
@@ -28,6 +29,7 @@ my-portfolio/
 ├── CLAUDE.md          本說明文件
 ├── index.html         首頁（自我介紹）
 ├── projects.html      作品與筆記列表頁
+├── contact.html       僅提供 Gmail 的聯絡頁
 ├── css/style.css      全站樣式（唯一的 CSS 檔）
 ├── js/main.js         產生列表、分類切換（一般不需修改）
 ├── data/works.js      所有作品與筆記的資料（新增內容時要改這裡）
@@ -76,7 +78,7 @@ my-portfolio/
 - 設定 `external: true`，連結會以新分頁開啟。`title`、`summary`、`tags` 使用英文，只描述已確認的功能。
 - `date` 記錄加入作品集的日期；`image` 填入 `images/<id>-1.jpg` 等實際截圖路徑，`imageAlt` 填入英文畫面說明。
 - 沿用現有的 `award`、`pinned` 與 `hidden` 規則。有 `image` 的項目會自動套用共用預覽排版。確認 All、Projects、Games、Tools 篩選與首頁列表皆正常。
-- 若修改共用 CSS、JS 或作品資料，請同步更新 `index.html` 與 `projects.html` 引用檔案的 `?v=` 版本，避免舊快取造成新分類無法顯示。
+- 若修改共用 CSS、JS 或作品資料，請同步更新各頁面引用檔案的 `?v=` 版本，避免舊快取造成內容或版面未更新。
 
 ## 6. AI 修改時必須遵守的規則
 

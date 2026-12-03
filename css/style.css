@@ -257,3 +257,18 @@ h1, h2, h3, h4, h5 { letter-spacing: 0.01em; }
   .work--preview .work__preview { grid-column: 1; grid-row: auto; }
   .work__preview { margin-top: 14px; }
 }
+
+/* ===== Resume-backed experience highlights, NFC prototype flow, and email-only contact page ===== */
+.experience__highlights { margin: 8px 0 0; padding-left: 1.2em; color: var(--ink); font-size: 0.9rem; line-height: 1.7; }
+.experience__highlights li + li { margin-top: 6px; }
+.detail .prototype-flow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; list-style: none; padding: 0; margin: 24px 0; }
+.prototype-flow li { padding: 14px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); font-size: 1rem; }
+.prototype-flow li + li { margin-top: 0; }
+.contact-page { min-height: 100svh; display: flex; flex-direction: column; }
+.contact-page main { width: 100%; flex: 1; }
+.contact-page .site-footer { margin-top: 72px; }
+.contact__email { display: inline-block; max-width: 100%; margin-top: 20px; color: var(--project); font-size: clamp(1rem, 3vw, 1.4rem); overflow-wrap: anywhere; text-decoration-color: currentColor; }
+@media (max-width: 720px) {
+  .site-header .site-nav { gap: 16px; }
+  .detail .prototype-flow { grid-template-columns: 1fr; }
+}

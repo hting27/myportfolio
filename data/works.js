@@ -64,7 +64,7 @@ const WORKS = [
     id: "apple-quality-cnn",
     type: "project",
     title: "Fresh vs. Rotten Apple Classification with a PyTorch CNN",
-    summary: "A CNN trained in PyTorch to classify fresh and rotten apples, reaching 98.19% test accuracy.",
+    summary: "A PyTorch CNN achieving 98.19% test accuracy and 0.981 macro F1, with data deduplication and validation-based checkpoint selection.",
     tags: ["PyTorch", "CNN", "Image Classification"],
     date: "2026-11-04",
     link: "works/apple-quality-cnn.html"
