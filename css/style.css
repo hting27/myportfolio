@@ -293,3 +293,65 @@ html:has(.photo-dialog[open]) { overflow: hidden; }
   .hero__layout { grid-template-columns: minmax(0, 1fr); gap: 32px; }
   .hero__portrait { width: min(240px, 100%); }
 }
+
+/* ===== Browser-only digit recognizer: fixed drawing pixels, responsive UI, accessible model results ===== */
+.digit-demo { margin: 20px 0; padding: 20px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+.digit-demo__grid { display: grid; grid-template-columns: minmax(0, 280px) minmax(0, 1fr); gap: 24px; }
+.digit-demo__canvas { display: block; width: 100%; max-width: 280px; aspect-ratio: 1; border: 1px solid var(--line); border-radius: 4px; touch-action: none; cursor: crosshair; }
+.digit-demo button { padding: 7px 14px; border: 1px solid var(--line); border-radius: 4px; background: var(--paper); color: var(--ink); font: inherit; cursor: pointer; }
+.digit-demo button:disabled { opacity: 0.55; cursor: wait; }
+.digit-demo__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.digit-demo [data-digit-recognize] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.digit-demo .digit-demo__sample { margin-top: 10px; font-size: 0.9rem; }
+.digit-demo h3 { margin: 0 0 16px; font-size: 1.05rem; }
+.detail .digit-demo__results { list-style: none; padding: 0; margin: 0; }
+.digit-demo__results li { margin: 0 0 16px; }
+.digit-demo__result-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.digit-demo__results meter { display: block; width: 100%; margin-top: 4px; }
+.digit-demo__empty { color: var(--muted); font-size: 0.95rem; }
+.digit-demo__input { margin-top: 24px; font-size: 0.9rem; color: var(--muted); }
+.digit-demo__input summary { cursor: pointer; }
+.digit-demo__input canvas { width: 112px; height: 112px; margin-top: 12px; image-rendering: pixelated; border: 1px solid var(--line); }
+.digit-demo .digit-demo__status { margin: 20px 0 4px; font-size: 0.95rem; }
+.digit-demo .digit-demo__note { margin: 0; color: var(--muted); font-size: 0.85rem; }
+@media (max-width: 600px) {
+  .digit-demo { padding: 16px; }
+  .digit-demo__grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ===== Static invoice checker: dated draw, local input and session results ===== */
+.invoice-checker { margin: 20px 0; padding: 24px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+.invoice-checker__eyebrow { color: var(--project); font-size: 0.9rem; margin-bottom: 4px; }
+.invoice-checker h3 { margin: 0 0 8px; font-size: 1.25rem; }
+.invoice-checker__source, .invoice-checker__notice, .invoice-checker__hint, .invoice-checker small { color: var(--muted); font-size: 0.9rem; }
+.invoice-checker__draw { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 20px 0; }
+.invoice-checker__draw > div { border-left: 3px solid var(--project); padding-left: 12px; }
+.invoice-checker__draw > div:nth-child(3) { grid-column: 1 / -1; }
+.invoice-checker__draw p { margin: 0 0 4px; font-size: 0.9rem; color: var(--muted); }
+.invoice-checker__draw strong { font-family: var(--mono); font-size: 1.1rem; overflow-wrap: anywhere; }
+.invoice-checker__settings { margin: 20px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 12px 0; }
+.invoice-checker summary { cursor: pointer; }
+.invoice-checker__settings form { display: grid; gap: 8px; margin-top: 16px; }
+.invoice-checker__settings p { margin: 12px 0; font-size: 0.9rem; }
+.invoice-checker label { display: block; font-weight: 500; }
+.invoice-checker input, .invoice-checker textarea { width: 100%; min-width: 0; border: 1px solid var(--line); border-radius: 4px; padding: 10px 12px; background: var(--paper); color: var(--ink); font: inherit; }
+.invoice-checker input::placeholder, .invoice-checker textarea::placeholder { color: var(--muted); opacity: 1; }
+.invoice-checker textarea { resize: vertical; }
+.invoice-checker button { border: 1px solid var(--line); border-radius: 4px; padding: 9px 14px; background: var(--paper); color: var(--ink); font: inherit; cursor: pointer; }
+.invoice-checker button:disabled { opacity: 0.55; cursor: wait; }
+.invoice-checker [data-invoice-submit] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.invoice-checker__actions, .invoice-checker__input-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.invoice-checker__input-row input { flex: 1 1 180px; font-family: var(--mono); text-transform: uppercase; }
+.invoice-checker__input-row button { flex: 0 1 auto; }
+.invoice-checker__entry .invoice-checker__hint { margin: 6px 0 12px; }
+.invoice-checker .invoice-checker__result { border-left: 3px solid var(--project); padding-left: 12px; margin: 16px 0 24px; overflow-wrap: anywhere; }
+.invoice-checker__total { border-top: 1px solid var(--line); padding-top: 16px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+.invoice-checker__total strong { font-size: 1.4rem; color: var(--project); }
+.invoice-checker__history { margin: 20px 0 12px; }
+.detail .invoice-checker__history ol { margin: 12px 0; padding-left: 24px; font-size: 0.9rem; overflow-wrap: anywhere; }
+.invoice-checker > .invoice-checker__hint:last-child { margin: 20px 0 0; }
+@media (max-width: 600px) {
+  .invoice-checker { padding: 16px; }
+  .invoice-checker__draw { grid-template-columns: minmax(0, 1fr); }
+  .invoice-checker__input-row button { width: 100%; }
+}

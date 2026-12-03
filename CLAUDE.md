@@ -89,5 +89,7 @@ my-portfolio/
 - 每個頁面都要保留共用的頁首導覽列與頁尾，內容頁的 CSS、JS 路徑要用 `../`。
 - 作品內容頁的 Back to Projects 保持底線與返回連結；類型標籤另起一行並沿用 `.detail__type` 的較大字級。社團成果條列以動詞開頭，不加 I。
 - Colab／Gradio 專案只能內嵌已確認有效的公開示範網址；暫時網址失效時顯示離線說明與原始筆記本連結，不把失效畫面或靜態圖片當作可操作介面。
+- 手寫數字專案已改成純前端推論，使用 `models/handwritten-digits/` 的原始 float32 權重與 `js/main.js` 的 Dense 計算。不可擅自重訓、量化或換成別人的模型；更新模型後需驗證匯出權重、JavaScript 與 NumPy 推論的一致性及實際測試集正確率。匯出工具為 `scripts/export-digit-model.py`。
+- 發票對獎工具為 Tools 的本地內容頁 `works/taiwan-invoice-checker.html`，原作使用 Python／Tkinter／Requests／BeautifulSoup，網頁版以既有 `js/main.js` 純前端改寫。`data/invoice-draw.json` 為有日期與期別的官方靜態快照，不宣稱即時或自動更新；維護時執行 `python scripts/update-invoice-draw.py` 抓取官方資料並審核差異後發布。網頁可手動輸入其他期別，必須清楚標示為未核實的手動資料。對獎僅限一般號碼獎，以最高獎計一次，保留前置零；驗證所有獎階、特別獎／特獎僅全碼比對、重複紀錄與期別切換。
 - 修改自我介紹時，只改 index.html 中 `id="about"` 區塊和頁首的名字。
 - 完成後，用一兩句話告訴我改了哪些檔案。

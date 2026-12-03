@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500&family=Noto+Serif+TC:wght@700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/style.css?v=notebook-20261203">
+  <link rel="stylesheet" href="../css/style.css?v=invoice-20261203">
 </head>
 <body>
   <header class="site-header">
@@ -27,15 +27,39 @@
       <a class="back" href="../projects.html">Back to Projects</a>
       <span class="detail__type">Project</span>
       <h1>Handwritten Digit Recognition</h1>
-      <p class="detail__meta">TensorFlow, Keras, MNIST, Gradio</p>
+      <p class="detail__meta">TensorFlow, Keras, MNIST, JavaScript</p>
 
       <h2>Overview</h2>
-      <p>This course project trains a fully connected neural network on MNIST and provides a Gradio sketchpad for recognizing a single handwritten digit from 0 to 9. The interface returns the three most likely digits with their model probabilities.</p>
-      <p>The saved notebook reports <strong>95.61% accuracy on the 10,000-image MNIST test set</strong>. This is a digit classifier, not general handwriting OCR: it does not recognize letters, Chinese characters, words or whole documents. Results on new drawings depend on how closely their shape and placement resemble the training data.</p>
+      <p>This course project trains a fully connected neural network on MNIST to recognize a single handwritten digit from 0 to 9. It originally used a Gradio sketchpad; the demo below runs the exported model weights directly in the browser, with no Python server or Colab session.</p>
+      <p>The model supplied for this browser demo correctly classifies <strong>9,593 of 10,000 MNIST test images (95.93%)</strong>. The original notebook recorded 95.61% for its saved run; these are separate recorded results, not an improvement attributed to conversion. This classifier recognizes digits, not letters, Chinese characters or whole documents.</p>
 
       <section id="interactive-demo" aria-labelledby="demo-title">
         <h2 id="demo-title">Interactive Demo</h2>
-        <p>The interactive demo is not yet available on this page. The original notebook includes a Gradio sketchpad.</p>
+        <p>Write one large digit (0–9), then choose Recognize. Your drawing is processed on this device.</p>
+        <div class="digit-demo" data-digit-demo data-model-url="../models/handwritten-digits/model.json?v=invoice-20261203">
+          <div class="digit-demo__grid">
+            <div>
+              <canvas class="digit-demo__canvas" data-digit-canvas width="280" height="280" aria-label="Handwriting canvas. Draw one digit from 0 to 9, or use Try a test digit below."></canvas>
+              <div class="digit-demo__actions">
+                <button type="button" data-digit-recognize disabled>Recognize</button>
+                <button type="button" data-digit-clear>Clear</button>
+              </div>
+              <button class="digit-demo__sample" type="button" data-digit-sample disabled>Try a test digit</button>
+            </div>
+            <div>
+              <h3>Top predictions</h3>
+              <ol class="digit-demo__results" data-digit-results aria-live="polite" aria-atomic="true">
+                <li class="digit-demo__empty">Draw a digit to see the top three predictions.</li>
+              </ol>
+              <details class="digit-demo__input">
+                <summary>View the model input</summary>
+                <canvas data-digit-preview width="28" height="28" aria-label="The normalized 28 by 28 input used by the model"></canvas>
+              </details>
+            </div>
+          </div>
+          <p class="digit-demo__status" data-digit-status role="status">Loading the model…</p>
+          <p class="digit-demo__note">Scores are model probabilities, not guarantees. Drawing shape and placement can affect the result.</p>
+        </div>
         <p><a href="https://colab.research.google.com/drive/1HdfZFS-N_lxO9yIsvds-1xlMNkz3Vk1D?usp=drive_link">Open the source notebook in Colab</a></p>
       </section>
 
@@ -46,6 +70,7 @@
         <li>MNIST: 60,000 training images and 10,000 test images</li>
         <li>Matplotlib and ipywidgets for exploring data and predictions in Colab</li>
         <li>Gradio Sketchpad and Label components for the interactive interface</li>
+        <li>HTML Canvas and JavaScript for the browser demo, using the supplied Keras weights without retraining</li>
       </ul>
 
       <h2>How It Works</h2>
@@ -55,21 +80,22 @@
         <li><strong>Train:</strong> Use categorical cross-entropy and SGD with a learning rate of 0.05, batch size 64 and 100 epochs.</li>
         <li><strong>Evaluate:</strong> The saved run reports a test loss of approximately 0.2178 and test accuracy of 95.61%.</li>
         <li><strong>Recognize a sketch:</strong> Composite the drawing layer onto a white background, convert it to grayscale, resize it to 28 × 28 with Lanczos resampling, invert the intensities and flatten and normalize it before inference.</li>
+        <li><strong>Run on the web:</strong> Export the original float32 kernels and biases from HDF5 into a small static binary file. JavaScript evaluates the same Dense layers, ReLU activations and softmax output. The browser drawing interface crops, scales and centers the ink into a 28 × 28 input; this input preparation is an adaptation of the original Gradio interface.</li>
       </ol>
 
       <h2>Screenshots</h2>
-      <p>The notebook uses an interactive sketchpad rather than a saved static screenshot. Its recorded code and outputs are available in the source notebook linked above.</p>
+      <p>The working sketchpad is embedded above. Use Try a test digit to inspect examples from the MNIST test set, or draw your own digit.</p>
 
       <h2>Reflections</h2>
       <p>The project connects model training to an input interface: the sketch must be transformed into the same format as MNIST before inference. Test-set accuracy describes performance on that dataset; it does not guarantee the same accuracy for every person's drawing.</p>
-      <p>The notebook shares its interface through a temporary Gradio link. A working embedded demo needs an active runtime or a separately hosted application; the saved notebook alone does not keep the Python model running.</p>
+      <p>The original Gradio share link depended on an active notebook runtime. Exporting the trained weights makes this version a static web application: it needs no running Colab session, Python server or prediction API. The exported weights are preserved exactly, and the JavaScript predictions are checked against a NumPy forward pass.</p>
     </article>
   </main>
 
   <footer class="site-footer">
     <div class="wrap">© <span data-year></span> Tai Hsiang Ting</div>
   </footer>
-  <script src="../data/works.js?v=notebook-20261203"></script>
-  <script src="../js/main.js?v=notebook-20261203"></script>
+  <script src="../data/works.js?v=invoice-20261203"></script>
+  <script src="../js/main.js?v=invoice-20261203"></script>
 </body>
 </html>

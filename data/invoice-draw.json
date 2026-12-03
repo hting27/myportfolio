@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "period": "2026-09-10",
+  "label": "2026 / 09–10 (ROC 115)",
+  "source": "https://invoice.etax.nat.gov.tw/index.html",
+  "verifiedAt": "2026-12-03",
+  "claimStart": "2026-12-06",
+  "claimEnd": "2027-03-05",
+  "superPrize": [
+    "97606522"
+  ],
+  "specialPrize": [
+    "76160702"
+  ],
+  "firstPrizes": [
+    "02096005",
+    "28745017",
+    "76740352"
+  ],
+  "extraSixth": []
+}

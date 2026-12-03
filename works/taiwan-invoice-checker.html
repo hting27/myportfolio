@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg?v=pudding-20261203">
+  <title>Taiwan Invoice Prize Checker | Tai Hsiang Ting</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500&family=Noto+Serif+TC:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css?v=invoice-20261203">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="../index.html">Tai Hsiang Ting</a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../index.html">Home</a>
+        <a href="../projects.html" aria-current="page">Projects</a>
+        <a href="../contact.html">Contact</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <article class="detail detail--project">
+      <a class="back" href="../projects.html#tools">Back to Projects</a>
+      <span class="detail__type">Project</span>
+      <h1>Taiwan Invoice Prize Checker</h1>
+      <p class="detail__meta">Python, Tkinter, BeautifulSoup, JavaScript</p>
+
+      <h2>Overview</h2>
+      <p>I built a Python desktop tool that retrieves Taiwan's uniform-invoice lottery numbers with Requests and BeautifulSoup, checks an invoice number in a Tkinter window, and totals the prizes. This web version brings the interface directly into my portfolio.</p>
+      <p>The browser version validates numeric input, selects the highest matching prize, and keeps a session history to prevent the same entry from being counted twice. It runs entirely on this device using a dated copy of the official draw, with an option to enter another draw manually.</p>
+
+      <section id="interactive-demo" aria-labelledby="invoice-title">
+        <h2 id="invoice-title">Interactive Checker</h2>
+        <div class="invoice-checker" data-invoice-checker data-draw-url="../data/invoice-draw.json?v=invoice-20261203">
+          <p class="invoice-checker__eyebrow">Uniform-invoice number prizes</p>
+          <h3 data-invoice-period>Loading the saved draw…</h3>
+          <p class="invoice-checker__source" data-invoice-source role="status">Loading verified numbers…</p>
+          <div class="invoice-checker__draw" data-invoice-draw></div>
+          <p class="invoice-checker__notice" data-invoice-notice></p>
+
+          <details class="invoice-checker__settings">
+            <summary>Use another draw</summary>
+            <p>Copy the numbers for your invoice's period from the <a href="https://invoice.etax.nat.gov.tw/">official number sheet</a>. Applying a draw clears the session history.</p>
+            <form data-invoice-settings novalidate>
+              <label for="draw-period">Invoice period (Gregorian year and months)</label>
+              <input id="draw-period" name="period" placeholder="2026-09-10" aria-describedby="draw-period-help" required>
+              <small id="draw-period-help">Format: YYYY-MM-MM, such as 2026-09-10 for September–October 2026.</small>
+              <label for="draw-super">Super prize · NT$10,000,000</label>
+              <input id="draw-super" name="superPrize" inputmode="numeric" placeholder="8-digit number" required>
+              <label for="draw-special">Special prize · NT$2,000,000</label>
+              <input id="draw-special" name="specialPrize" placeholder="8-digit numbers, separated by commas" required>
+              <label for="draw-first">First prizes · NT$200,000</label>
+              <textarea id="draw-first" name="firstPrizes" rows="2" placeholder="8-digit numbers, separated by commas or new lines" required></textarea>
+              <label for="draw-extra">Additional sixth prizes · NT$200 (optional)</label>
+              <input id="draw-extra" name="extraSixth" placeholder="3-digit numbers, if listed for this draw">
+              <div class="invoice-checker__actions">
+                <button type="submit">Apply manual draw</button>
+                <button type="button" data-invoice-restore disabled>Restore saved official draw</button>
+              </div>
+              <p data-invoice-settings-status role="status"></p>
+            </form>
+          </details>
+
+          <form class="invoice-checker__entry" data-invoice-form novalidate>
+            <label for="invoice-number">Invoice number</label>
+            <p class="invoice-checker__hint" id="invoice-help">Enter all 8 digits, including leading zeros. You may include the 2-letter prefix (AB12345678) to distinguish invoices with the same digits.</p>
+            <div class="invoice-checker__input-row">
+              <input id="invoice-number" name="invoice" type="text" maxlength="10" autocomplete="off" spellcheck="false" placeholder="AB12345678" aria-describedby="invoice-help invoice-result" required>
+              <button type="submit" data-invoice-submit disabled>Check invoice</button>
+            </div>
+            <p class="invoice-checker__result" id="invoice-result" data-invoice-result role="status" aria-atomic="true">Choose the draw that matches the date on your invoice.</p>
+          </form>
+
+          <div class="invoice-checker__total">
+            <span>Session total · before tax</span>
+            <strong data-invoice-total>NT$0</strong>
+          </div>
+          <p class="invoice-checker__hint">Repeated entries count once. History stays in this tab and resets on reload. Clearing history lets you start again.</p>
+          <details class="invoice-checker__history">
+            <summary>Checked invoices (<span data-invoice-count>0</span>)</summary>
+            <ol data-invoice-history><li>No invoices checked yet.</li></ol>
+          </details>
+          <button type="button" data-invoice-reset>Clear history</button>
+          <p class="invoice-checker__hint">Checks general number prizes only, including any entered additional sixth-prize numbers. Cloud-invoice exclusive prizes and eligibility are checked through the official service. Amounts shown are before tax.</p>
+        </div>
+        <noscript><p>Enable JavaScript to use the checker. You can also <a href="https://invoice.etax.nat.gov.tw/">check the official number sheet</a>.</p></noscript>
+      </section>
+
+      <h2>Tech Stack</h2>
+      <ul>
+        <li>Python, Requests and BeautifulSoup for the original web scraper</li>
+        <li>Tkinter for the original desktop interface</li>
+        <li>HTML, CSS and JavaScript for the browser interface and prize matching</li>
+        <li>A static JSON draw snapshot hosted alongside the page on GitHub Pages</li>
+      </ul>
+
+      <h2>How It Works</h2>
+      <ol>
+        <li><strong>Select the period:</strong> The saved official draw displays its invoice period, verification date and claim dates. It does not automatically refresh from the Ministry of Finance. Other periods can be entered manually and are clearly labeled.</li>
+        <li><strong>Validate:</strong> Keep invoice digits as strings so leading zeros survive. Reject incomplete numbers and nonnumeric characters, except for an optional two-letter invoice prefix.</li>
+        <li><strong>Match:</strong> Check all eight digits for the super, special and first prizes. For first-prize numbers, compare the last seven through three digits for second through sixth prizes. Pay only the highest match per entry.</li>
+        <li><strong>Track:</strong> Store entries and their results in memory for the selected draw. Identical entries do not increase the total again.</li>
+      </ol>
+
+      <h2>Screenshots</h2>
+      <p>The interactive checker above is the working browser version. It replaces the desktop window rather than embedding a screenshot.</p>
+
+      <h2>Reflections</h2>
+      <p>The original program's matching logic follows the standard number-prize tiers, but its input validation, duplicate counting and network error handling need improvement. A desktop scraping script also cannot run directly inside GitHub Pages. Separating the draw data from the interface makes this version usable without a Python process or backend.</p>
+      <p>A result is only meaningful for the correct period and published numbers. The saved data remains explicitly dated, and manual data is never presented as verified official data.</p>
+      <p>Sources: <a href="https://invoice.etax.nat.gov.tw/index.html">Ministry of Finance number sheet</a> and <a href="https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=G0340083">Uniform Invoice Award Regulations, Articles 3 and 6</a>.</p>
+    </article>
+  </main>
+  <footer class="site-footer"><div class="wrap">© <span data-year></span> Tai Hsiang Ting</div></footer>
+  <script src="../data/works.js?v=invoice-20261203"></script>
+  <script src="../js/main.js?v=invoice-20261203"></script>
+</body>
+</html>

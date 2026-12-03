@@ -1,0 +1,71 @@
+{
+  "format": "dense-float32-v1",
+  "sourceSha256": "b40bb5e1e2b7ffecb4e762892966a65cf75cd1a61a68b4a6abfd80c1b59a45c5",
+  "inputShape": [
+    28,
+    28
+  ],
+  "labels": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9"
+  ],
+  "weights": "weights.bin",
+  "layers": [
+    {
+      "name": "dense",
+      "inputs": 784,
+      "units": 11,
+      "activation": "relu",
+      "kernelOffset": 0,
+      "biasOffset": 8624
+    },
+    {
+      "name": "dense_1",
+      "inputs": 11,
+      "units": 40,
+      "activation": "relu",
+      "kernelOffset": 8635,
+      "biasOffset": 9075
+    },
+    {
+      "name": "dense_2",
+      "inputs": 40,
+      "units": 73,
+      "activation": "relu",
+      "kernelOffset": 9115,
+      "biasOffset": 12035
+    },
+    {
+      "name": "dense_3",
+      "inputs": 73,
+      "units": 14,
+      "activation": "relu",
+      "kernelOffset": 12108,
+      "biasOffset": 13130
+    },
+    {
+      "name": "dense_4",
+      "inputs": 14,
+      "units": 10,
+      "activation": "softmax",
+      "kernelOffset": 13144,
+      "biasOffset": 13284
+    }
+  ],
+  "parameterCount": 13294,
+  "evaluation": {
+    "dataset": "MNIST test",
+    "examples": 10000,
+    "correct": 9593,
+    "accuracy": 0.9593
+  },
+  "samples": "samples.json"
+}

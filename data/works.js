@@ -1,11 +1,20 @@
 // Data for all projects and notes. To add an entry, insert it at the top of the array (see CLAUDE.md).
 const WORKS = [
   {
+    id: "taiwan-invoice-checker",
+    type: "tool",
+    title: "Taiwan Invoice Prize Checker",
+    summary: "A browser version of my Python invoice checker, with official draw numbers, suffix matching, and a session prize total.",
+    tags: ["Python", "Tkinter", "Web Scraping", "JavaScript"],
+    date: "2026-12-03",
+    link: "works/taiwan-invoice-checker.html"
+  },
+  {
     id: "handwritten-digit-recognition",
     type: "project",
     title: "Handwritten Digit Recognition",
-    summary: "A TensorFlow neural network recognizing single handwritten digits (0–9), with a Gradio sketchpad and 95.61% MNIST test accuracy.",
-    tags: ["TensorFlow", "Keras", "MNIST", "Gradio"],
+    summary: "Draw a digit and recognize it in your browser using the trained model. The supplied model reaches 95.93% MNIST test accuracy.",
+    tags: ["TensorFlow", "Keras", "MNIST", "JavaScript"],
     date: "2026-12-03",
     link: "works/handwritten-digit-recognition.html"
   },
