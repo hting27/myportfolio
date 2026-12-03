@@ -13,7 +13,7 @@ function workItem(w) {
   return `
     <li class="work work--${w.type}${w.pinned ? " work--pinned" : ""}${w.image ? " work--preview" : ""}">
       <a href="${w.link}"${w.external ? ' target="_blank" rel="noopener noreferrer"' : ""}>
-        ${w.type === "tool" ? "" : `<span class="work__type">${TYPE_LABEL[w.type]}${w.pinned ? `<span class="work__pin">Pinned</span>` : ""}</span>`}
+        <span class="work__type">${TYPE_LABEL[w.type]}${w.pinned ? `<span class="work__pin">Pinned</span>` : ""}</span>
         ${awardBadge(w.award)}
         <h3 class="work__title">${w.title}</h3>
         <p class="work__summary">${w.summary}</p>

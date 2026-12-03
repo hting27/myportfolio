@@ -356,16 +356,11 @@ html:has(.photo-dialog[open]) { overflow: hidden; }
   .invoice-checker__input-row button { width: 100%; }
 }
 
-/* ===== Tools omit the repeated type label and use its former column for content ===== */
-.work--tool a { grid-template-columns: minmax(0, 1fr); }
-.work--tool .work__title,
-.work--tool .work__summary,
-.work--tool .work__meta { grid-column: 1; }
-.work--tool.work--preview a { grid-template-columns: minmax(0, 1fr) 220px; }
-.work--tool .work__preview { grid-column: 2; }
-.section--split .work--tool.work--preview a { grid-template-columns: minmax(0, 1fr); }
-.section--split .work--tool .work__preview { grid-column: 1; grid-row: auto; }
+/* ===== Type labels use consistent colors and placement with or without previews ===== */
+.work--tool .work__type,
+.work--game .work__type { color: var(--project); }
+.work:not(.work--pinned) .work__type { grid-row: 1 / span 3; }
+.section--split .work .work__type { grid-row: auto; }
 @media (max-width: 720px) {
-  .work--tool.work--preview a { grid-template-columns: minmax(0, 1fr); }
-  .work--tool .work__preview { grid-column: 1; grid-row: auto; }
+  .work .work__type { grid-row: auto; }
 }
