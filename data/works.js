@@ -1,6 +1,18 @@
 // Data for all projects and notes. To add an entry, insert it at the top of the array (see CLAUDE.md).
 const WORKS = [
   {
+    id: "pinball",
+    type: "game",
+    title: "Cardboard Pinball",
+    summary: "A cardboard-themed pinball game with keyboard and touch controls, score multipliers, jackpots, and a multiball mode.",
+    tags: ["Pinball", "HTML Canvas", "Keyboard & Touch"],
+    date: "2026-12-03",
+    link: "https://hting27.github.io/pinball/",
+    external: true,
+    image: "images/pinball-1.jpg",
+    imageAlt: "A cardboard pinball table with bottle-cap bumpers, flippers, and a score display."
+  },
+  {
     id: "taiwan-invoice-checker",
     type: "tool",
     title: "Taiwan Invoice Prize Checker",
