@@ -6,7 +6,7 @@
 
 這是我的個人作品集網站，用來整理課程中完成的程式專案與學習筆記。
 - 首頁（index.html）：自我介紹、最近更新，並提供按鈕連到作品頁。
-- 作品頁（projects.html）：列出所有程式專案與筆記，可依「全部／程式專案／筆記」切換。
+- 作品頁（projects.html）：列出所有作品，可依 All／Projects／Games／Notes 切換；Games 可透過 `projects.html#games` 直接開啟。
 - 內容頁（works/*.html）：每則作品或筆記的詳細內容。
 
 網站是純靜態 HTML／CSS／JavaScript，不使用任何框架或建置工具，直接開啟 index.html 即可瀏覽。
@@ -40,7 +40,7 @@ my-portfolio/
 ## 4. 命名規則
 
 - 內容頁檔名：全小寫英文，單字用連字號連接，例如 `tool-use-agent.html`、`python-basics-note.html`。
-- 圖片檔名：`<內容頁檔名>-<編號>.png`，例如 `tool-use-agent-1.png`，放在 images/。
+- 圖片檔名：`<內容頁檔名或作品 id>-<編號>.png` 或 `.jpg`，例如 `tool-use-agent-1.png`，放在 images/。
 - works.js 中的 `id` 必須和內容頁檔名（不含 .html）完全相同。
 
 ## 5. 新增一則作品或筆記的步驟
@@ -67,6 +67,14 @@ my-portfolio/
    ```
    選填欄位：`award: "獎項名稱"` 會在列表顯示獎盃圖示與獎項；`pinned: true` 會讓該則固定顯示在列表最上方（目前釘選 LINEBYE）。
 4. 不需要修改 index.html 或 projects.html，列表會自動更新。
+
+### 新增已部署的遊戲
+
+- 在 `data/works.js` 新增 `type: "game"` 的項目，`link` 填入遊戲的完整 HTTPS 網址，不需另外建立作品內容頁。
+- 設定 `external: true`，連結會以新分頁開啟並顯示提示。`title`、`summary`、`tags` 使用英文，只描述已確認的功能。
+- `date` 記錄加入作品集的日期；`image` 填入 `images/<id>-1.jpg` 等實際截圖路徑，`imageAlt` 填入英文畫面說明。
+- 沿用現有的 `award` 與 `pinned` 規則。確認 All、Projects、Games、Notes 篩選與首頁列表皆正常。
+- 若修改共用 CSS、JS 或作品資料，請同步更新 `index.html` 與 `projects.html` 引用檔案的 `?v=` 版本，避免舊快取造成新分類無法顯示。
 
 ## 6. AI 修改時必須遵守的規則
 

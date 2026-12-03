@@ -1,6 +1,42 @@
 // Data for all projects and notes. To add an entry, insert it at the top of the array (see CLAUDE.md).
 const WORKS = [
   {
+    id: "pixel-dash",
+    type: "game",
+    title: "Pixel Dash",
+    summary: "A pixel-art endless runner with coins, an outfit shop, and a three-heart life system.",
+    tags: ["Endless Runner", "Pixel Art"],
+    date: "2026-12-03",
+    link: "https://hting27.github.io/pixel_dash/",
+    external: true,
+    image: "images/pixel-dash-1.jpg",
+    imageAlt: "Pixel Dash title screen with a pixel-art runner, coins, and a night sky."
+  },
+  {
+    id: "whack-a-mole",
+    type: "game",
+    title: "Mole Meadow: Whack-a-Mole",
+    summary: "A 30-second whack-a-mole challenge with combo multipliers, two difficulty modes, and a leaderboard.",
+    tags: ["Arcade", "Reflexes", "Combo Scoring"],
+    date: "2026-12-03",
+    link: "https://hting27.github.io/whack-a-mole/",
+    external: true,
+    image: "images/whack-a-mole-1.jpg",
+    imageAlt: "Mole Meadow game board with nine holes and three cartoon hamsters."
+  },
+  {
+    id: "moonlit-tarot",
+    type: "game",
+    title: "Moonlit Tarot",
+    summary: "A moonlit tarot experience with card spreads, a card library, and a reading journal.",
+    tags: ["Tarot", "Card Spreads", "Card Library"],
+    date: "2026-12-03",
+    link: "https://hting27.github.io/moonlit-tarot/",
+    external: true,
+    image: "images/moonlit-tarot-1.jpg",
+    imageAlt: "Moonlit Tarot reading room with a crystal ball, candles, and purple curtains."
+  },
+  {
     id: "linebye-smart-temple",
     type: "project",
     title: "LINEBYE Smart Temple",
