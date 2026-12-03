@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500&family=Noto+Serif+TC:wght@700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/style.css?v=resume-20261203">
+  <link rel="stylesheet" href="../css/style.css?v=notebook-20261203">
 </head>
 <body>
   <header class="site-header">
@@ -49,13 +49,21 @@
       </ul>
       <figure class="shot" id="physical-prototype">
         <img src="../images/linebye-smart-temple-prototype-natural.png" alt="Orange crescent-shaped NFC phone stand prototypes on white stepped bases, placed on a wooden table" loading="lazy" decoding="async">
-        <figcaption>NFC phone stand prototypes (edited photograph).</figcaption>
+        <figcaption>NFC phone stand prototypes.</figcaption>
       </figure>
       <ol class="prototype-flow" aria-label="NFC phone stand prototype flow">
-        <li>Tap the NFC phone stand</li>
+        <li class="prototype-flow__action"><button class="prototype-flow__trigger" type="button" data-photo-open="nfc-photo-dialog" aria-haspopup="dialog" aria-controls="nfc-photo-dialog">Tap the NFC phone stand</button></li>
         <li>Open the LINEBYE web page</li>
         <li>Explore the temple services</li>
       </ol>
+
+      <dialog class="photo-dialog" id="nfc-photo-dialog" aria-labelledby="nfc-photo-title">
+        <div class="photo-dialog__head">
+          <h2 id="nfc-photo-title">NFC Phone Stand</h2>
+          <form method="dialog"><button class="photo-dialog__close" type="submit" aria-label="Close photo">Close</button></form>
+        </div>
+        <img src="../images/linebye-smart-temple-prototype-natural.png" alt="Orange crescent-shaped NFC phone stand prototypes on white stepped bases, placed on a wooden table" decoding="async">
+      </dialog>
 
       <h2>Tech Stack</h2>
       <ul>
@@ -109,7 +117,7 @@
     <div class="wrap">© <span data-year></span> Tai Hsiang Ting</div>
   </footer>
 
-  <script src="../data/works.js?v=resume-20261203"></script>
-  <script src="../js/main.js?v=resume-20261203"></script>
+  <script src="../data/works.js?v=notebook-20261203"></script>
+  <script src="../js/main.js?v=notebook-20261203"></script>
 </body>
 </html>

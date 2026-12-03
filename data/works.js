@@ -1,6 +1,15 @@
 // Data for all projects and notes. To add an entry, insert it at the top of the array (see CLAUDE.md).
 const WORKS = [
   {
+    id: "handwritten-digit-recognition",
+    type: "project",
+    title: "Handwritten Digit Recognition",
+    summary: "A TensorFlow neural network recognizing single handwritten digits (0–9), with a Gradio sketchpad and 95.61% MNIST test accuracy.",
+    tags: ["TensorFlow", "Keras", "MNIST", "Gradio"],
+    date: "2026-12-03",
+    link: "works/handwritten-digit-recognition.html"
+  },
+  {
     id: "league-of-legends-team",
     type: "tool",
     title: "League of Legends Team Builder",
