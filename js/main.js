@@ -1,5 +1,5 @@
 // Builds the lists from WORKS in data/works.js. Adding content normally does not require editing this file.
-const TYPE_LABEL = { project: "Project", note: "Note", game: "Game" };
+const TYPE_LABEL = { project: "Project", note: "Note", game: "Game", tool: "Tool" };
 
 // Trophy icon shown next to an entry's award (set "award" in data/works.js).
 const TROPHY_ICON = `<svg class="award__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 3h10v2h3v3a4 4 0 0 1-4 4h-.35A5 5 0 0 1 13 14.9V18h3v3H8v-3h3v-3.1A5 5 0 0 1 8.35 12H8a4 4 0 0 1-4-4V5h3V3zm0 4H6v1a2 2 0 0 0 1 1.73V7zm10 0v2.73A2 2 0 0 0 18 8V7h-1z"/></svg>`;
@@ -11,7 +11,7 @@ function awardBadge(award) {
 function workItem(w) {
   const meta = [w.showDate ? w.date : "", w.tags.join(", ")].filter(Boolean).join(" | ");
   return `
-    <li class="work work--${w.type}${w.pinned ? " work--pinned" : ""}">
+    <li class="work work--${w.type}${w.pinned ? " work--pinned" : ""}${w.image ? " work--preview" : ""}">
       <a href="${w.link}"${w.external ? ' target="_blank" rel="noopener noreferrer"' : ""}>
         <span class="work__type">${TYPE_LABEL[w.type]}${w.pinned ? `<span class="work__pin">Pinned</span>` : ""}</span>
         ${awardBadge(w.award)}
@@ -38,8 +38,8 @@ if (recentList) {
 const workList = document.getElementById("work-list");
 if (workList) {
   const tabs = document.querySelectorAll("[data-filter]");
-  const hashToFilter = { "#projects": "project", "#games": "game" };
-  const filterToHash = { project: "#projects", game: "#games" };
+  const hashToFilter = { "#projects": "project", "#games": "game", "#tools": "tool" };
+  const filterToHash = { project: "#projects", game: "#games", tool: "#tools" };
 
   function show(filter) {
     const items = sortedWorks().filter(w => filter === "all" || w.type === filter);

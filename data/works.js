@@ -2,7 +2,7 @@
 const WORKS = [
   {
     id: "league-of-legends-team",
-    type: "game",
+    type: "tool",
     title: "League of Legends Team Builder",
     summary: "A League of Legends team builder with Riot ID or screenshot import, role-aware grouping, and multiple game modes.",
     tags: ["League of Legends", "Team Builder", "Screenshot Import"],

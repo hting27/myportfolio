@@ -223,12 +223,12 @@ h1, h2, h3, h4, h5 { letter-spacing: 0.01em; }
 .video__frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .video figcaption { color: var(--muted); font-size: 0.9rem; margin-top: 8px; }
 
-/* ===== Games: real website previews, responsive list layout, and existing theme colors ===== */
-.work--game .work__type { color: var(--project); grid-row: 1 / span 3; }
-.work--game a { grid-template-columns: 6em minmax(0, 1fr) 220px; }
-.work--game .work__title,
-.work--game .work__summary,
-.work--game .work__meta { grid-column: 2; }
+/* ===== Games and tools: shared previews, responsive layout, and existing theme colors ===== */
+.work--preview .work__type { color: var(--project); grid-row: 1 / span 3; }
+.work--preview a { grid-template-columns: 6em minmax(0, 1fr) 220px; }
+.work--preview .work__title,
+.work--preview .work__summary,
+.work--preview .work__meta { grid-column: 2; }
 .work__preview {
   grid-column: 3;
   grid-row: 1 / span 3;
@@ -241,19 +241,19 @@ h1, h2, h3, h4, h5 { letter-spacing: 0.01em; }
   border-radius: 4px;
   background: var(--surface);
 }
-.section--split .work--game a { grid-template-columns: minmax(0, 1fr); }
-.section--split .work--game .work__type,
-.section--split .work--game .work__title,
-.section--split .work--game .work__summary,
-.section--split .work--game .work__meta,
-.section--split .work--game .work__preview { grid-column: 1; grid-row: auto; }
+.section--split .work--preview a { grid-template-columns: minmax(0, 1fr); }
+.section--split .work--preview .work__type,
+.section--split .work--preview .work__title,
+.section--split .work--preview .work__summary,
+.section--split .work--preview .work__meta,
+.section--split .work--preview .work__preview { grid-column: 1; grid-row: auto; }
 .section--split .work__preview { margin-top: 14px; }
 @media (max-width: 720px) {
-  .work--game a { grid-template-columns: minmax(0, 1fr); }
-  .work--game .work__type,
-  .work--game .work__title,
-  .work--game .work__summary,
-  .work--game .work__meta,
-  .work--game .work__preview { grid-column: 1; grid-row: auto; }
+  .work--preview a { grid-template-columns: minmax(0, 1fr); }
+  .work--preview .work__type,
+  .work--preview .work__title,
+  .work--preview .work__summary,
+  .work--preview .work__meta,
+  .work--preview .work__preview { grid-column: 1; grid-row: auto; }
   .work__preview { margin-top: 14px; }
 }
