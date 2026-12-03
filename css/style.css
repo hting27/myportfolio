@@ -359,7 +359,8 @@ html:has(.photo-dialog[open]) { overflow: hidden; }
 /* ===== Type labels use consistent colors and placement with or without previews ===== */
 .work--tool .work__type,
 .work--game .work__type { color: var(--project); }
-.work:not(.work--pinned) .work__type { grid-row: 1 / span 3; }
+.work .work__type { grid-row: 1 / span 3; }
+.work--pinned .work__type { grid-row: 1 / span 4; }
 .section--split .work .work__type { grid-row: auto; }
 @media (max-width: 720px) {
   .work .work__type { grid-row: auto; }
