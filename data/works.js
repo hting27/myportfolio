@@ -9,7 +9,7 @@ const WORKS = [
     date: "2026-12-03",
     link: "https://hting27.github.io/pinball/",
     external: true,
-    image: "images/pinball-1.jpg",
+    image: "images/pinball-1.jpg?v=clean-20261203",
     imageAlt: "A cardboard pinball table with bottle-cap bumpers, flippers, and a score display."
   },
   {
