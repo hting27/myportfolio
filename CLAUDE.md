@@ -79,6 +79,7 @@ my-portfolio/
 - `date` 記錄加入作品集的日期；`image` 填入 `images/<id>-1.jpg` 等實際截圖路徑，`imageAlt` 填入英文畫面說明。
 - 沿用現有的 `award`、`pinned` 與 `hidden` 規則。有 `image` 的項目會自動套用共用預覽排版。確認 All、Projects、Games、Tools 篩選與首頁列表皆正常。
 - 工具清單保留 Tool 類型標籤，不論有無預覽圖均使用 `var(--project)` 的顏色與相同類型欄位；首頁與手機版將標籤排在標題上方。
+- 若工具有本站內容頁，內容頁的 `.detail__type` 應填 Tool，與 `data/works.js` 的 `type: "tool"` 一致；沿用 `.detail--project` 的共用強調色樣式，返回連結指向 `../projects.html#tools`。
 - 若修改共用 CSS、JS 或作品資料，請同步更新各頁面引用檔案的 `?v=` 版本，避免舊快取造成內容或版面未更新。
 
 ## 6. AI 修改時必須遵守的規則
