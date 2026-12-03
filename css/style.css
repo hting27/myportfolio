@@ -365,3 +365,6 @@ html:has(.photo-dialog[open]) { overflow: hidden; }
 @media (max-width: 720px) {
   .work .work__type { grid-row: auto; }
 }
+
+/* ===== Keep the homepage portrait square while preserving the head at the top ===== */
+.hero__portrait { aspect-ratio: 1; object-fit: cover; object-position: center top; }
