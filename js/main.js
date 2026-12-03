@@ -9,7 +9,7 @@ function awardBadge(award) {
 }
 
 function workItem(w) {
-  const meta = [w.showDate ? w.date : "", w.tags.join(", "), w.external ? "Opens in a new tab" : ""].filter(Boolean).join(" | ");
+  const meta = [w.showDate ? w.date : "", w.tags.join(", ")].filter(Boolean).join(" | ");
   return `
     <li class="work work--${w.type}${w.pinned ? " work--pinned" : ""}">
       <a href="${w.link}"${w.external ? ' target="_blank" rel="noopener noreferrer"' : ""}>

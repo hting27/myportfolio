@@ -72,7 +72,7 @@ my-portfolio/
 ### 新增已部署的遊戲
 
 - 在 `data/works.js` 新增 `type: "game"` 的項目，`link` 填入遊戲的完整 HTTPS 網址，不需另外建立作品內容頁。
-- 設定 `external: true`，連結會以新分頁開啟並顯示提示。`title`、`summary`、`tags` 使用英文，只描述已確認的功能。
+- 設定 `external: true`，連結會以新分頁開啟。`title`、`summary`、`tags` 使用英文，只描述已確認的功能。
 - `date` 記錄加入作品集的日期；`image` 填入 `images/<id>-1.jpg` 等實際截圖路徑，`imageAlt` 填入英文畫面說明。
 - 沿用現有的 `award` 與 `pinned` 規則。確認 All、Projects、Games、Notes 篩選與首頁列表皆正常。
 - 若修改共用 CSS、JS 或作品資料，請同步更新 `index.html` 與 `projects.html` 引用檔案的 `?v=` 版本，避免舊快取造成新分類無法顯示。
