@@ -78,6 +78,7 @@ my-portfolio/
 - 設定 `external: true`，連結會以新分頁開啟。`title`、`summary`、`tags` 使用英文，只描述已確認的功能。
 - `date` 記錄加入作品集的日期；`image` 填入 `images/<id>-1.jpg` 等實際截圖路徑，`imageAlt` 填入英文畫面說明。
 - 沿用現有的 `award`、`pinned` 與 `hidden` 規則。有 `image` 的項目會自動套用共用預覽排版。確認 All、Projects、Games、Tools 篩選與首頁列表皆正常。
+- 工具清單不重複顯示 Tool 類型標籤，標題與摘要直接靠左排列；保留 Tools 篩選分類，有預覽圖時沿用右側圖片與手機單欄排版。
 - 若修改共用 CSS、JS 或作品資料，請同步更新各頁面引用檔案的 `?v=` 版本，避免舊快取造成內容或版面未更新。
 
 ## 6. AI 修改時必須遵守的規則
