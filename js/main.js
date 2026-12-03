@@ -9,6 +9,7 @@ function awardBadge(award) {
 }
 
 function workItem(w) {
+  const meta = [w.showDate ? w.date : "", w.tags.join(", "), w.external ? "Opens in a new tab" : ""].filter(Boolean).join(" | ");
   return `
     <li class="work work--${w.type}${w.pinned ? " work--pinned" : ""}">
       <a href="${w.link}"${w.external ? ' target="_blank" rel="noopener noreferrer"' : ""}>
@@ -16,7 +17,7 @@ function workItem(w) {
         ${awardBadge(w.award)}
         <h3 class="work__title">${w.title}</h3>
         <p class="work__summary">${w.summary}</p>
-        <p class="work__meta">${w.date} | ${w.tags.join(", ")}${w.external ? " | Opens in a new tab" : ""}</p>
+        <p class="work__meta">${meta}</p>
         ${w.image ? `<img class="work__preview" src="${w.image}" alt="${w.imageAlt}" width="1280" height="720" loading="lazy" decoding="async">` : ""}
       </a>
     </li>`;

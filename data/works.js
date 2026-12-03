@@ -40,6 +40,7 @@ const WORKS = [
     id: "linebye-smart-temple",
     type: "project",
     title: "LINEBYE Smart Temple",
+    showDate: true,
     summary: "Brings fortune-slip drawing, prayer-lamp lighting and AI fortune-slip interpretation into LINE.",
     award: "Champion, 2026 LINE AI Innovation & Entrepreneurship Competition",
     pinned: true,

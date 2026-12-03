@@ -66,6 +66,7 @@ my-portfolio/
    }
    ```
    選填欄位：`award: "獎項名稱"` 會在列表顯示獎盃圖示與獎項；`pinned: true` 會讓該則固定顯示在列表最上方（目前釘選 LINEBYE）。
+   日期顯示：`date` 僅供排序，列表預設不顯示日期。只有 LINEBYE 設定 `showDate: true` 並保留內容頁的日期；其他作品、筆記與遊戲不顯示日期。新增內容頁時，`.detail__meta` 只填標籤，不加入日期。
 4. 不需要修改 index.html 或 projects.html，列表會自動更新。
 
 ### 新增已部署的遊戲
