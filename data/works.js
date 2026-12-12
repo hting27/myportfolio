@@ -1,6 +1,15 @@
 // Data for all projects and notes. To add an entry, insert it at the top of the array (see CLAUDE.md).
 const WORKS = [
   {
+    id: "youbike-availability-forecast",
+    type: "tool",
+    title: "Will There Still Be a Bike? YouBike Availability Forecast",
+    summary: "Forecasts the chance of finding a YouBike or a free dock at any Taipei station in 10, 20 or 30 minutes, using live data.",
+    tags: ["Machine Learning", "scikit-learn", "Open Data", "JavaScript"],
+    date: "2026-12-12",
+    link: "works/youbike-availability-forecast.html"
+  },
+  {
     id: "pinball",
     type: "game",
     title: "Cardboard Pinball",
