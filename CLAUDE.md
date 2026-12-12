@@ -93,5 +93,6 @@ my-portfolio/
 - Colab／Gradio 專案只能內嵌已確認有效的公開示範網址；暫時網址失效時顯示離線說明與原始筆記本連結，不把失效畫面或靜態圖片當作可操作介面。
 - 手寫數字專案已改成純前端推論，使用 `models/handwritten-digits/` 的原始 float32 權重與 `js/main.js` 的 Dense 計算。不可擅自重訓、量化或換成別人的模型；更新模型後需驗證匯出權重、JavaScript 與 NumPy 推論的一致性及實際測試集正確率。匯出工具為 `scripts/export-digit-model.py`。
 - 發票對獎工具為 Tools 的本地內容頁 `works/taiwan-invoice-checker.html`，原作使用 Python／Tkinter／Requests／BeautifulSoup，網頁版以既有 `js/main.js` 純前端改寫。`data/invoice-draw.json` 為有日期與期別的官方靜態快照，不宣稱即時或自動更新；維護時執行 `python scripts/update-invoice-draw.py` 抓取官方資料並審核差異後發布。網頁可手動輸入其他期別，必須清楚標示為未核實的手動資料。對獎僅限一般號碼獎，以最高獎計一次，保留前置零；驗證所有獎階、特別獎／特獎僅全碼比對、重複紀錄與期別切換。
+- YouBike 空車預測為 Tools 的本地內容頁 `works/youbike-availability-forecast.html`，原作為 Python 專案（collect.py 收集臺北市 YouBike 2.0 開放資料、scikit-learn HistGradientBoosting 與 PyTorch LSTM、Flask 網頁）。網頁版只用 HistGradientBoosting（借車與還車，10／20／30 分鐘），模型由 `scripts/export-youbike-model.py` 從原專案的 `models/model.joblib` 無損匯出成 `data/youbike-model.json`，推論與特徵計算在 `js/main.js`。不可擅自重訓、四捨五入或換模型；更新模型後需驗證 JavaScript 與 scikit-learn 的預測一致、特徵與原專案 features.py 一致。即時資料由瀏覽器直接讀取臺北市 API 與 Open-Meteo；近 60 分鐘變化量只來自該瀏覽器存在 localStorage 的讀數，不足時以缺值處理並在頁面說明。回測數字取自原專案 reports/backtest.json，網頁不宣稱使用 LSTM。
 - 修改自我介紹時，只改 index.html 中 `id="about"` 區塊和頁首的名字。
 - 完成後，用一兩句話告訴我改了哪些檔案。

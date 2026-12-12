@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg?v=pudding-20261203">
+  <title>Will There Still Be a Bike? YouBike Availability Forecast | Tai Hsiang Ting</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500&family=Noto+Serif+TC:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css?v=youbike-20261212">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="../index.html">Tai Hsiang Ting</a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../index.html">Home</a>
+        <a href="../projects.html" aria-current="page">Projects</a>
+        <a href="../contact.html">Contact</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <article class="detail detail--project">
+      <a class="back" href="../projects.html#tools">Back to Projects</a>
+      <span class="detail__type">Tool</span>
+      <h1>Will There Still Be a Bike? YouBike Availability Forecast</h1>
+      <p class="detail__meta">Python, scikit-learn, PyTorch, Open Data, JavaScript</p>
+
+      <h2>Overview</h2>
+      <p>The YouBike app shows how many bikes a station has right now, but not whether any will be left by the time I get there. At the NTUST side gate, a 97-dock station, the station ran out of bikes an average of 10 times a day between December 4 and 8, 2026. So I built a forecaster that turns the current count into the probability of finding a bike, or a free dock, 10, 20 or 30 minutes from now, and suggests nearby stations when the odds are low.</p>
+      <p>I collected Taipei City's open YouBike 2.0 data for all 1,813 stations every five minutes, trained gradient-boosted tree and LSTM models, and evaluated them on a full held-out day. This page runs the tree model directly in your browser on live data.</p>
+
+      <section id="interactive-demo" aria-labelledby="youbike-title">
+        <h2 id="youbike-title">Interactive Forecast</h2>
+        <div class="youbike-tool" data-youbike-tool data-model-url="../data/youbike-model.json?v=youbike-20261212" data-live-url="https://tcgbusfs.blob.core.windows.net/dotapp/youbike/v2/youbike_immediate.json" data-weather-url="https://api.open-meteo.com/v1/forecast?latitude=25.04&amp;longitude=121.53&amp;current=temperature_2m,precipitation">
+          <p class="youbike-tool__status" data-youbike-status role="status">Loading the model and live station data…</p>
+
+          <div class="youbike-tool__controls">
+            <div class="youbike-tool__segmented" role="group" aria-label="What do you want to do?">
+              <button type="button" data-youbike-mode="rent" aria-pressed="true">Rent a bike</button>
+              <button type="button" data-youbike-mode="return" aria-pressed="false">Return a bike</button>
+            </div>
+            <form class="youbike-tool__search" data-youbike-search novalidate>
+              <label for="youbike-station">Station</label>
+              <div class="youbike-tool__input-row">
+                <input id="youbike-station" name="station" list="youbike-stations" autocomplete="off" spellcheck="false" placeholder="Search by station or district, in English or Chinese" disabled>
+                <button type="submit" disabled>Show forecast</button>
+              </div>
+              <datalist id="youbike-stations"></datalist>
+              <button type="button" class="youbike-tool__locate" data-youbike-locate disabled>Find stations near me</button>
+              <p class="youbike-tool__hint">Your location is used only on this device to sort stations by distance. It is never uploaded or stored.</p>
+            </form>
+            <ul class="youbike-tool__nearby" data-youbike-nearby hidden></ul>
+          </div>
+
+          <div class="youbike-tool__result" data-youbike-result hidden>
+            <p class="youbike-tool__eyebrow" data-youbike-area></p>
+            <h3 data-youbike-name></h3>
+            <p class="youbike-tool__now"><strong data-youbike-now></strong> <span data-youbike-now-label></span></p>
+
+            <div class="youbike-tool__segmented" role="group" aria-label="Arrival time">
+              <button type="button" data-youbike-horizon="10" aria-pressed="false">In 10 min</button>
+              <button type="button" data-youbike-horizon="20" aria-pressed="true">In 20 min</button>
+              <button type="button" data-youbike-horizon="30" aria-pressed="false">In 30 min</button>
+            </div>
+            <div class="youbike-tool__verdict" data-youbike-verdict aria-live="polite">
+              <strong data-youbike-pct></strong>
+              <div>
+                <p class="youbike-tool__verdict-title" data-youbike-verdict-title></p>
+                <p data-youbike-verdict-detail></p>
+              </div>
+            </div>
+
+            <table class="youbike-tool__table">
+              <caption data-youbike-table-caption>Forecast for this station</caption>
+              <thead><tr><th scope="col">Arrival</th><th scope="col" data-youbike-prob-head>Chance of a bike</th><th scope="col" data-youbike-count-head>Expected bikes</th></tr></thead>
+              <tbody data-youbike-forecast></tbody>
+            </table>
+
+            <h4 data-youbike-alt-title>Nearby alternatives</h4>
+            <ul class="youbike-tool__alts" data-youbike-alts></ul>
+            <p class="youbike-tool__hint" data-youbike-history-note></p>
+          </div>
+
+          <p class="youbike-tool__hint">Probabilities are model estimates, not guarantees. Live counts come from Taipei City's open data and refresh every two minutes while this page is open.</p>
+        </div>
+        <noscript><p>Enable JavaScript to use the forecast.</p></noscript>
+      </section>
+
+      <h2>Tech Stack</h2>
+      <ul>
+        <li>Python and Requests to collect Taipei City's YouBike 2.0 open data and Open-Meteo weather every five minutes, either locally or through a scheduled GitHub Actions workflow</li>
+        <li>pandas and NumPy to align readings to a five-minute grid and build features</li>
+        <li>scikit-learn HistGradientBoosting models and a PyTorch LSTM for the forecasts</li>
+        <li>Flask for the original web app; HTML, CSS and JavaScript for this browser version, which runs the exported tree models without a server</li>
+      </ul>
+
+      <h2>How It Works</h2>
+      <ol>
+        <li><strong>Collect:</strong> Every five minutes, save each station's rentable bikes, free docks and total docks, together with the current temperature and precipitation.</li>
+        <li><strong>Build features:</strong> Use the current count, how full the station is, the change over the last 10, 30 and 60 minutes, time of day, day of week, the station's average for that hour, and the weather.</li>
+        <li><strong>Predict the change:</strong> Both models predict how many bikes will be added or taken, then add that to the current count. If they learn nothing, they fall back to "the same as now". A separate classifier outputs the probability that at least one bike, or one free dock, will be available.</li>
+        <li><strong>Suggest alternatives:</strong> When another station within 800 meters has a higher probability, show up to three of them with the walking time at about 80 meters per minute.</li>
+        <li><strong>Run in the browser:</strong> I exported every tree of the trained scikit-learn models to a JSON file. On 24,000 sample predictions, this page's JavaScript matches scikit-learn's output to within floating-point rounding. The recent-change features come from readings this browser has saved over the past hour; on a first visit they are treated as missing values, which the trees handle natively.</li>
+      </ol>
+
+      <h3>Backtest Results</h3>
+      <p>Each model was trained on December 3 to 8, 2026, and tested on the following 24 hours, which it had never seen (December 8, 12:55 to December 9, 12:55). The <em>error ratio</em> divides the model's mean absolute error by that of the naive guess, "the same count as now"; below 1 means the model wins. Results for arrival in 20 minutes:</p>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th scope="col">Method</th><th scope="col">Error ratio, all stations</th><th scope="col">Has-a-bike accuracy, ≤ 3 bikes now</th><th scope="col">Brier score, ≤ 3 bikes now</th></tr></thead>
+          <tbody>
+            <tr><td>Naive guess (same as now)</td><td>1.000</td><td>81.6%</td><td>0.184</td></tr>
+            <tr><td>Same time yesterday</td><td>2.869</td><td>76.4%</td><td>0.236</td></tr>
+            <tr><td>Gradient-boosted trees (this page)</td><td>0.987</td><td>83.4%</td><td>0.117</td></tr>
+            <tr><td>LSTM, 2-hour window</td><td>0.976</td><td>83.0%</td><td>0.120</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Counting bikes beats the naive guess only slightly. The real value is the early warning: when three or fewer bikes are left, the tree model's probability error (Brier score, lower is better) drops by 36%, from 0.184 to 0.117. For returns, the tree model cut the Brier score at nearly full stations from 0.212 to 0.123. A memory check showed that the LSTM uses its history, with the error ratio improving from 0.998 with only 5 minutes of input to 0.976 with 2 hours, but across three random seeds it averaged 0.990 ± 0.016, about the same as the trees.</p>
+      <p>This page uses the tree model because the LSTM needs two hours of continuous history that a browser does not have on its first visit. The model here was refit on all data collected from December 3 to 9, 2026, after the backtest.</p>
+
+      <h2>Reflections</h2>
+      <p>The largest single error came at the Gongguan MRT station, Exit 3, on the morning of December 9, when 57 bikes were taken within 20 minutes. Errors double at rush hour (2.68 bikes from 7 to 9 a.m. and 5 to 7 p.m., compared with 1.37 off-peak), rise to 7.07 when five or more bikes change hands at once, and are higher in rain (1.77 compared with 1.30), although rainy data is still scarce.</p>
+      <p>With only one week of data, the model has not seen long weekends, exam weeks or typhoon days. The probabilities support a decision rather than make it: whether to switch stations is still up to the rider.</p>
+      <p>Data sources: <a href="https://tcgbusfs.blob.core.windows.net/dotapp/youbike/v2/youbike_immediate.json">Taipei City YouBike 2.0 real-time feed</a> and <a href="https://open-meteo.com/">Open-Meteo</a> weather.</p>
+    </article>
+  </main>
+  <footer class="site-footer"><div class="wrap">© <span data-year></span> Tai Hsiang Ting</div></footer>
+  <script src="../data/works.js?v=youbike-20261212"></script>
+  <script src="../js/main.js?v=youbike-20261212"></script>
+</body>
+</html>

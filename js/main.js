@@ -452,3 +452,354 @@ async function initializeInvoiceChecker(root) {
 
 const invoiceChecker = document.querySelector("[data-invoice-checker]");
 if (invoiceChecker) initializeInvoiceChecker(invoiceChecker);
+
+// ---------- YouBike availability forecast: model inference (no DOM) ----------
+// Gradient-boosted tree models exported from scikit-learn (data/youbike-model.json).
+// Each split sends a value left when value <= threshold; a missing value follows the
+// stored missing-value direction, exactly as HistGradientBoosting does.
+function youbikeBytes(base64) {
+  const text = atob(base64);
+  const bytes = new Uint8Array(text.length);
+  for (let i = 0; i < text.length; i++) bytes[i] = text.charCodeAt(i);
+  return bytes.buffer;
+}
+
+function youbikeUnpackTrees(spec) {
+  const sizes = new Uint32Array(youbikeBytes(spec.sizes));
+  const offsets = new Uint32Array(sizes.length);
+  for (let i = 1; i < sizes.length; i++) offsets[i] = offsets[i - 1] + sizes[i - 1];
+  return {
+    baseline: spec.baseline,
+    offsets,
+    feature: new Int8Array(youbikeBytes(spec.feature)),
+    missingLeft: new Uint8Array(youbikeBytes(spec.missingLeft)),
+    left: new Uint16Array(youbikeBytes(spec.left)),
+    right: new Uint16Array(youbikeBytes(spec.right)),
+    value: new Float64Array(youbikeBytes(spec.value))
+  };
+}
+
+function youbikeRawScore(trees, x) {
+  let total = trees.baseline;
+  for (let t = 0; t < trees.offsets.length; t++) {
+    const offset = trees.offsets[t];
+    let node = 0;
+    let f = trees.feature[offset];
+    while (f !== -1) {
+      const v = x[f];
+      const goLeft = v === null || v === undefined || Number.isNaN(v) ? trees.missingLeft[offset + node] === 1 : v <= trees.value[offset + node];
+      node = goLeft ? trees.left[offset + node] : trees.right[offset + node];
+      f = trees.feature[offset + node];
+    }
+    total += trees.value[offset + node];
+  }
+  return total;
+}
+
+function youbikeUnpackModel(json) {
+  const models = {};
+  for (const mode of Object.keys(json.models)) {
+    models[mode] = {};
+    for (const h of Object.keys(json.models[mode])) {
+      const m = json.models[mode][h];
+      models[mode][h] = { base: m.base, reg: youbikeUnpackTrees(m.reg), clf: youbikeUnpackTrees(m.clf) };
+    }
+  }
+  return { models, features: json.features, horizons: json.horizons, stationHour: json.stationHour, dataRange: json.dataRange, backtestTestRange: json.backtestTestRange };
+}
+
+// Returns the predicted count h minutes ahead and the probability that it is at least 1.
+function youbikePredict(model, mode, h, x, current, total) {
+  const m = model.models[mode][String(h)];
+  const change = youbikeRawScore(m.reg, x);
+  const upper = Number.isFinite(total) ? total : Infinity;
+  const count = Math.min(Math.max(current + change, 0), upper);
+  const probability = 1 / (1 + Math.exp(-youbikeRawScore(m.clf, x)));
+  return { count, probability };
+}
+
+// Features in the same order and definition as the Python project (features.py).
+// history: [{ slot, data: { sno: [bikes, docks] } }], slot = minutes since epoch, floored to 5 minutes.
+const YOUBIKE_GRID_MIN = 5;
+
+function youbikeTaipeiParts(slot) {
+  // Taiwan has no daylight saving time: Asia/Taipei is always UTC+8.
+  const d = new Date((slot + 8 * 60) * 60000);
+  const minutes = d.getUTCHours() * 60 + d.getUTCMinutes();
+  const weekday = (d.getUTCDay() + 6) % 7; // Monday = 0, as in pandas
+  return { minutes, hour: d.getUTCHours(), weekday };
+}
+
+function youbikeFeatures(mode, station, slot, history, stationHour, weather) {
+  const t = youbikeTaipeiParts(slot);
+  const past = (minutes, index) => {
+    const snapshot = history.find(h => h.slot === slot - minutes);
+    const value = snapshot && snapshot.data[station.sno] ? snapshot.data[station.sno][index] : null;
+    return value === null || value === undefined ? NaN : value;
+  };
+  const ratio = (value, total) => (total ? value / total : NaN);
+  const habit = stationHour[station.sno];
+  const tod = [Math.sin(2 * Math.PI * t.minutes / 1440), Math.cos(2 * Math.PI * t.minutes / 1440)];
+  const common = [t.weekday, t.weekday >= 5 ? 1 : 0];
+  if (mode === "rent") {
+    const mean = habit && habit[0][t.hour] !== null ? habit[0][t.hour] : station.bikes;
+    return [station.bikes, station.total, ratio(station.bikes, station.total),
+      station.bikes - past(10, 0), station.bikes - past(30, 0), station.bikes - past(60, 0),
+      ...tod, ...common, mean, weather.temp, weather.precip];
+  }
+  const mean = habit && habit[1][t.hour] !== null ? habit[1][t.hour] : station.docks;
+  return [station.docks, station.bikes, station.total, ratio(station.docks, station.total),
+    station.docks - past(10, 1), station.docks - past(30, 1), station.docks - past(60, 1),
+    ...tod, ...common, mean, weather.temp, weather.precip];
+}
+
+function youbikeDistance(a, b) {
+  const k = Math.PI / 180;
+  const x = (b.lng - a.lng) * k * Math.cos((a.lat + b.lat) / 2 * k);
+  const y = (b.lat - a.lat) * k;
+  return 6371000 * Math.sqrt(x * x + y * y);
+}
+
+function youbikeStations(json) {
+  const list = Array.isArray(json) ? json : Object.values(json.retVal || json);
+  const number = v => (v === null || v === undefined || v === "" ? NaN : Number(v));
+  return list
+    .filter(s => String(s.act ?? "1") === "1" && s.sno)
+    .map(s => ({
+      sno: String(s.sno),
+      name: String(s.snaen || s.sna || "").replace(/^YouBike2\.0_/, "").trim(),
+      nameZh: String(s.sna || "").replace(/^YouBike2\.0_/, "").trim(),
+      area: String(s.sareaen || s.sarea || ""),
+      areaZh: String(s.sarea || ""),
+      total: number(s.total ?? s.Quantity ?? s.tot),
+      bikes: number(s.available_rent_bikes ?? s.sbi),
+      docks: number(s.available_return_bikes ?? s.bemp),
+      lat: number(s.latitude ?? s.lat),
+      lng: number(s.longitude ?? s.lng)
+    }))
+    .filter(s => Number.isFinite(s.bikes));
+}
+
+async function initializeYoubikeTool(root) {
+  const find = selector => root.querySelector(selector);
+  const status = find("[data-youbike-status]");
+  const form = find("[data-youbike-search]");
+  const input = form.elements.station;
+  const submit = form.querySelector("button[type=submit]");
+  const locate = find("[data-youbike-locate]");
+  const nearbyList = find("[data-youbike-nearby]");
+  const result = find("[data-youbike-result]");
+  const HISTORY_KEY = "youbike-history-v1";
+  const STATION_KEY = "youbike-last-station";
+  const TEXT = {
+    rent: { thing: "bike", things: "bikes", nowLabel: n => `${n === 1 ? "bike" : "bikes"} available now`, prob: "Chance of a bike", count: "Expected bikes",
+      good: "A bike is likely", mid: "Possible, but not guaranteed", bad: "Consider another station", none: "No nearby station is more likely to have a bike." },
+    return: { thing: "free dock", things: "free docks", nowLabel: n => `${n === 1 ? "free dock" : "free docks"} now`, prob: "Chance of a free dock", count: "Expected free docks",
+      good: "A free dock is likely", mid: "Possible, but not guaranteed", bad: "Consider another station", none: "No nearby station is more likely to have a free dock." }
+  };
+  const store = {
+    get(key, fallback) { try { const v = JSON.parse(localStorage.getItem(key)); return v ?? fallback; } catch (e) { return fallback; } },
+    set(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* storage may be unavailable */ } }
+  };
+  let model = null;
+  let stations = [];
+  let bySno = new Map();
+  let slot = 0;
+  let history = [];
+  let weather = { temp: NaN, precip: NaN };
+  let mode = "rent";
+  let horizon = 20;
+  let current = null;
+  const forecasts = new Map(); // `${mode}:${sno}` -> { 10: {count, probability}, ... }
+
+  const pctValue = p => Math.min(99, Math.max(1, Math.round(p * 100))); // never show 0% or 100%
+  const pct = p => `${pctValue(p)}%`;
+  const level = p => (p >= 0.8 ? "good" : p >= 0.5 ? "mid" : "bad");
+  const both = (en, zh) => (en && zh && en !== zh ? `${en} · ${zh}` : en || zh);
+  const label = s => `${both(s.name, s.nameZh)} (${s.area})`;
+  const clock = minutesAhead => {
+    const t = youbikeTaipeiParts(slot + minutesAhead);
+    return `${String(Math.floor(t.minutes / 60)).padStart(2, "0")}:${String(t.minutes % 60).padStart(2, "0")}`;
+  };
+
+  function forecast(station, m = mode) {
+    const key = `${m}:${station.sno}`;
+    if (forecasts.has(key)) return forecasts.get(key);
+    const x = youbikeFeatures(m, station, slot, history, model.stationHour, weather);
+    const now = m === "rent" ? station.bikes : station.docks;
+    const out = {};
+    for (const h of model.horizons) out[h] = youbikePredict(model, m, h, x, now, station.total);
+    out.hasHistory = [x[m === "rent" ? 3 : 4], x[m === "rent" ? 4 : 5], x[m === "rent" ? 5 : 6]].filter(Number.isFinite).length;
+    forecasts.set(key, out);
+    return out;
+  }
+
+  function render() {
+    if (!current) return;
+    const s = bySno.get(current);
+    if (!s) { result.hidden = true; return; }
+    const text = TEXT[mode];
+    const f = forecast(s);
+    const now = mode === "rent" ? s.bikes : s.docks;
+    result.hidden = false;
+    find("[data-youbike-area]").textContent = both(s.area, s.areaZh);
+    find("[data-youbike-name]").textContent = both(s.name, s.nameZh);
+    find("[data-youbike-now]").textContent = Number.isFinite(now) ? now : "—";
+    find("[data-youbike-now-label]").textContent = `${text.nowLabel(now)}${Number.isFinite(s.total) ? ` · ${s.total} docks in total` : ""}`;
+    root.querySelectorAll("[data-youbike-horizon]").forEach(b => b.setAttribute("aria-pressed", String(Number(b.dataset.youbikeHorizon) === horizon)));
+    const p = f[horizon].probability;
+    const verdict = find("[data-youbike-verdict]");
+    verdict.dataset.level = level(p);
+    find("[data-youbike-pct]").textContent = pct(p);
+    find("[data-youbike-verdict-title]").textContent = text[level(p)];
+    find("[data-youbike-verdict-detail]").textContent = `Chance of at least one ${text.thing} at ${clock(horizon)}, about ${f[horizon].count.toFixed(1)} expected.`;
+    find("[data-youbike-table-caption]").textContent = `Forecast from the ${clock(0)} reading`;
+    find("[data-youbike-prob-head]").textContent = text.prob;
+    find("[data-youbike-count-head]").textContent = text.count;
+    find("[data-youbike-forecast]").innerHTML = model.horizons.map(h =>
+      `<tr${h === horizon ? ' class="is-selected"' : ""}><td>In ${h} min (${clock(h)})</td><td>${pct(f[h].probability)}</td><td>${f[h].count.toFixed(1)}</td></tr>`).join("");
+
+    const alternatives = Number.isFinite(s.lat) ? stations
+      .filter(o => o.sno !== s.sno && Number.isFinite(o.lat))
+      .map(o => ({ o, d: youbikeDistance(s, o) }))
+      .filter(a => a.d <= 800)
+      .map(a => ({ ...a, p: forecast(a.o)[horizon].probability }))
+      .filter(a => pctValue(a.p) > pctValue(p)) // only stations that look better at the shown precision
+      .sort((a, b) => b.p - a.p || a.d - b.d)
+      .slice(0, 3) : [];
+    find("[data-youbike-alt-title]").textContent = `Nearby alternatives within 800 m, more likely in ${horizon} min`;
+    const alts = find("[data-youbike-alts]");
+    alts.innerHTML = "";
+    if (!alternatives.length) {
+      const li = document.createElement("li");
+      li.textContent = text.none;
+      alts.append(li);
+    }
+    for (const a of alternatives) {
+      const li = document.createElement("li");
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = both(a.o.name, a.o.nameZh);
+      button.addEventListener("click", () => select(a.o.sno));
+      const meta = document.createElement("span");
+      const minutes = Math.max(1, Math.round(a.d / 80));
+      meta.textContent = `${pct(a.p)} · ${Math.round(a.d)} m, about ${minutes} min walk`;
+      li.append(button, meta);
+      alts.append(li);
+    }
+    find("[data-youbike-history-note]").textContent = f.hasHistory === 3
+      ? "Recent-change features use readings this browser saved over the past hour."
+      : "This browser has not saved a full hour of readings yet, so some recent-change features are treated as missing. Forecasts use more history the longer this page stays open.";
+  }
+
+  function select(sno) {
+    if (!bySno.has(sno)) return;
+    current = sno;
+    store.set(STATION_KEY, sno);
+    input.value = label(bySno.get(sno));
+    nearbyList.hidden = true;
+    render();
+  }
+
+  function setMode(m) {
+    mode = m;
+    root.querySelectorAll("[data-youbike-mode]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.youbikeMode === m)));
+    render();
+  }
+
+  async function refreshLive() {
+    const response = await fetch(root.dataset.liveUrl, { cache: "no-store" });
+    if (!response.ok) throw new Error("Live data request failed");
+    const list = youbikeStations(await response.json());
+    if (!list.length) throw new Error("No stations in live data");
+    try {
+      const w = await (await fetch(root.dataset.weatherUrl, { cache: "no-store" })).json();
+      const temp = Number(w.current?.temperature_2m);
+      const precip = Number(w.current?.precipitation);
+      weather = { temp: Number.isFinite(temp) ? temp : NaN, precip: Number.isFinite(precip) ? precip : NaN };
+    } catch (e) {
+      weather = { temp: NaN, precip: NaN }; // weather is optional; the trees route missing values
+    }
+    slot = Math.floor(Date.now() / 60000 / YOUBIKE_GRID_MIN) * YOUBIKE_GRID_MIN;
+    stations = list.sort((a, b) => a.area.localeCompare(b.area) || a.name.localeCompare(b.name));
+    bySno = new Map(stations.map(s => [s.sno, s]));
+    const data = {};
+    for (const s of stations) data[s.sno] = [s.bikes, Number.isFinite(s.docks) ? s.docks : null];
+    history = store.get(HISTORY_KEY, []).filter(h => h && Number.isFinite(h.slot) && h.slot < slot && h.slot >= slot - 60);
+    store.set(HISTORY_KEY, [...history, { slot, data }]);
+    forecasts.clear();
+    const datalist = root.querySelector("datalist") || document.getElementById(input.getAttribute("list"));
+    datalist.innerHTML = stations.map(s => `<option value="${label(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;")}"></option>`).join("");
+    status.textContent = `Live data from ${clock(0)} Taipei time · ${stations.length.toLocaleString("en-US")} stations.`;
+    render();
+  }
+
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    const q = input.value.trim().toLowerCase();
+    if (!q) return;
+    const exact = stations.find(s => label(s).toLowerCase() === q);
+    const match = exact || stations.find(s => label(s).toLowerCase().includes(q));
+    if (match) select(match.sno);
+    else status.textContent = "No station matches that search. Try part of the name or the district.";
+  });
+  input.addEventListener("change", () => {
+    const s = stations.find(o => label(o) === input.value);
+    if (s) select(s.sno);
+  });
+  root.querySelectorAll("[data-youbike-mode]").forEach(b => b.addEventListener("click", () => setMode(b.dataset.youbikeMode)));
+  root.querySelectorAll("[data-youbike-horizon]").forEach(b => b.addEventListener("click", () => { horizon = Number(b.dataset.youbikeHorizon); render(); }));
+  locate.addEventListener("click", () => {
+    if (!navigator.geolocation) { status.textContent = "Location is not available in this browser. Search for a station instead."; return; }
+    locate.disabled = true;
+    navigator.geolocation.getCurrentPosition(position => {
+      locate.disabled = false;
+      const here = { lat: position.coords.latitude, lng: position.coords.longitude };
+      const near = stations.filter(s => Number.isFinite(s.lat)).map(s => ({ s, d: youbikeDistance(here, s) })).sort((a, b) => a.d - b.d).slice(0, 5);
+      nearbyList.innerHTML = "";
+      for (const n of near) {
+        const li = document.createElement("li");
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = both(n.s.name, n.s.nameZh);
+        button.addEventListener("click", () => select(n.s.sno));
+        const meta = document.createElement("span");
+        meta.textContent = `${n.d < 1000 ? `${Math.round(n.d)} m` : `${(n.d / 1000).toFixed(1)} km`} · ${pct(forecast(n.s)[horizon].probability)} in ${horizon} min`;
+        li.append(button, meta);
+        nearbyList.append(li);
+      }
+      nearbyList.hidden = false;
+    }, () => {
+      locate.disabled = false;
+      status.textContent = "Location permission was not granted. Search for a station instead.";
+    }, { timeout: 8000 });
+  });
+
+  try {
+    const response = await fetch(new URL(root.dataset.modelUrl, document.baseURI));
+    if (!response.ok) throw new Error("Model request failed");
+    model = youbikeUnpackModel(await response.json());
+  } catch (e) {
+    status.textContent = "The forecast model could not be loaded. Reload the page to try again.";
+    return;
+  }
+  try {
+    await refreshLive();
+  } catch (e) {
+    status.textContent = "Taipei's live YouBike data is unavailable right now, so forecasts cannot be shown. Try again in a few minutes.";
+    return;
+  }
+  input.disabled = false;
+  submit.disabled = false;
+  locate.disabled = false;
+  const saved = store.get(STATION_KEY, null);
+  if (saved && bySno.has(saved)) select(saved);
+  setInterval(() => {
+    if (document.visibilityState === "visible") refreshLive().catch(() => {
+      status.textContent = "Live data could not be refreshed. The forecast shown is from the last successful update.";
+    });
+  }, 120000);
+}
+
+const youbikeTool = document.querySelector("[data-youbike-tool]");
+if (youbikeTool) initializeYoubikeTool(youbikeTool);
