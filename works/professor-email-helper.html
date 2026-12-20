@@ -110,7 +110,14 @@
       <p><strong>Clean-up and checks:</strong> the output is converted to Traditional Chinese, and any greeting or signature the model adds anyway is removed. The tool then checks that every date and number in the note still appears in the email, and looks for missing details such as a leave request with no date, listing any problems under the email.</p>
 
       <h2>Screenshots</h2>
-      <div class="shot shot--empty">Add a screenshot: images/professor-email-helper-1.png</div>
+      <figure class="shot">
+        <img src="../images/professor-email-helper-1.jpg" alt="The form filled in with a casual leave request on the left, and the finished formal email with subject line, greeting, self-introduction, rewritten paragraph and signature on the right">
+        <figcaption>A casual note about missing class for an interview becomes a complete leave request.</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="../images/professor-email-helper-2.jpg" alt="A generated leave request with a warning below it saying the note has no date or time">
+        <figcaption>When the note leaves out a date, the tool flags it under the email.</figcaption>
+      </figure>
 
       <h2>Reflections</h2>
       <p>My first version used Qwen2.5 0.5B with one example. In testing it misread meaning (“I’ll borrow notes from a classmate” became “you may borrow my notes”), invented details such as a name and a score, and slipped into Simplified Chinese. The larger Qwen2.5 1.5B could not even load: on a GPU without half-precision support its file is about 1.8 GB and the browser ran out of memory. Switching to the newer Qwen3 0.6B, at a similar size, fixed most of the invented details.</p>
