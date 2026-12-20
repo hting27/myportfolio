@@ -107,14 +107,14 @@
       <h2>How It Works</h2>
       <p><strong>Rules for the fixed parts:</strong> the subject line, greeting, self-introduction, thank-you line and signature follow a fixed format, so they are filled in by code from the form, never by the model.</p>
       <p><strong>The model for the middle paragraph:</strong> before the note reaches the model, an opening “老師” and internet slang such as QQ, XD and emoji are removed. The model then receives a system prompt with four rules (body only, keep every fact, add no facts, two to four polite sentences), a worked example for the chosen purpose and one for a different purpose, and rewrites the note. Output is generated without random sampling, so the same input gives the same email; Try another version switches sampling on.</p>
-      <p><strong>Clean-up and checks:</strong> the output is converted to Traditional Chinese, and any greeting or signature the model adds anyway is removed. The tool then checks for missing details, such as a leave request with no date, and lists them under the email.</p>
+      <p><strong>Clean-up and checks:</strong> the output is converted to Traditional Chinese, and any greeting or signature the model adds anyway is removed. The tool then checks that every date and number in the note still appears in the email, and looks for missing details such as a leave request with no date, listing any problems under the email.</p>
 
       <h2>Screenshots</h2>
       <div class="shot shot--empty">Add a screenshot: images/professor-email-helper-1.png</div>
 
       <h2>Reflections</h2>
       <p>My first version used Qwen2.5 0.5B with one example. In testing it misread meaning (“I’ll borrow notes from a classmate” became “you may borrow my notes”), invented details such as a name and a score, and slipped into Simplified Chinese. The larger Qwen2.5 1.5B could not even load: on a GPU without half-precision support its file is about 1.8 GB and the browser ran out of memory. Switching to the newer Qwen3 0.6B, at a similar size, fixed most of the invented details.</p>
-      <p>Examples were a trade-off. With three fixed examples the model copied words from them, writing “lab report” when the student meant a final report, so each purpose now gets its own example with a deliberately different situation.</p>
+      <p>Examples were a trade-off. With three fixed examples the model copied words from them, writing “lab report” when the student meant a final report, so each purpose now gets its own example with a deliberately different situation. Testing also showed it could swap a date for the one in its example, turning “next Thursday” into “next Wednesday”, so the example now uses a calendar date, weekday words are normalized first, and code checks that every date and number survives.</p>
       <p>Small models are still unreliable with fixed formats, so code handles the format and the model handles only the wording. Running the model in the browser keeps students’ messages private and needs no server, at the cost of a large first download and slower writing on computers without WebGPU. The output can still be awkward, so the body stays editable and the page asks students to read it before sending.</p>
     </article>
   </main>

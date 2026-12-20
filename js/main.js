@@ -832,7 +832,7 @@ const EMAIL_SYSTEM_PROMPT = [
 // One worked example per purpose. Tests showed the model copies wording from examples,
 // so each example uses a different situation from what students typically write.
 const EMAIL_EXAMPLES = {
-  leave: ["下週三要去醫院回診 沒辦法去上課 可以請假嗎", "因下週三需要前往醫院回診，無法出席當天的課程，特此向您請假，懇請老師准假。"],
+  leave: ["12 月 5 日要去醫院回診 沒辦法去上課 可以請假嗎", "因 12 月 5 日需要前往醫院回診，無法出席當天的課程，特此向您請假，懇請老師准假。"],
   extension: ["這週一直發燒 程式作業三來不及寫完 可以晚兩天交嗎", "由於這週持續發燒，程式作業三未能如期完成，想請問老師是否能讓我延後兩天繳交。"],
   grade: ["小考二的分數好像少算了五分 想請老師幫忙確認", "小考二的成績似乎少計了五分，想請老師協助確認，謝謝老師。"],
   meeting: ["想約老師時間討論期末專題 我週三下午有空", "想與老師約時間討論期末專題，我週三下午有空，不知老師是否方便。"],
@@ -848,6 +848,7 @@ function emailPrepareNotes(notes) {
     .replace(/^\s*(老師|教授)[，,、！!~～\s]*/, "")
     .replace(/^(抱歉|不好意思|對不起)(啦|喔|哦|耶)?[，,！!~～\s]*/, "$1，")
     .replace(/(哈){2,}|[~～]+/g, " ")
+    .replace(/(禮拜|星期|周)(?=[一二三四五六日天])/g, "週")
     .replace(/\s+/g, " ")
     .trim();
 }
@@ -907,8 +908,16 @@ function emailAssemble(f, paragraph) {
   return { subject: subjectParts.join(""), body };
 }
 
+// Dates and numbers the student wrote must survive the rewrite unchanged.
+function emailMissingFacts(notes, paragraph) {
+  const facts = emailPrepareNotes(notes).match(/[上下這本]?週[一二三四五六日天]|\d+/g) || [];
+  return [...new Set(facts)].filter(fact => !paragraph.includes(fact));
+}
+
 function emailChecks(f, paragraph) {
   const checks = [];
+  const missing = emailMissingFacts(f.notes, paragraph);
+  if (missing.length) checks.push(`The email may have changed or dropped a date or number you wrote: ${missing.join("、")}. Check it, or try another version.`);
   if (!f.prof) checks.push("Add the professor’s family name.");
   if (!f.name) checks.push("Add your name.");
   if (!f.sid) checks.push("Add your student ID; professors usually look you up by it.");
