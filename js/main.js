@@ -805,10 +805,11 @@ const youbikeTool = document.querySelector("[data-youbike-tool]");
 if (youbikeTool) initializeYoubikeTool(youbikeTool);
 
 // ===== Email to Professor Helper =====
-// Code fills in the fixed parts of the email; a small LLM (Qwen2.5 Instruct, run in the
-// browser with Transformers.js) rewrites only the student's note into the middle paragraph.
+// Code fills in the fixed parts of the email; a small LLM (Qwen3 0.6B, run in the browser
+// with Transformers.js) rewrites only the student's note into the middle paragraph.
 const EMAIL_TRANSFORMERS_URL = "https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2";
 const EMAIL_OPENCC_URL = "https://cdn.jsdelivr.net/npm/opencc-js@1.4.2/dist/esm/cn2t.js";
+const EMAIL_MODEL_ID = "onnx-community/Qwen3-0.6B-ONNX";
 
 const EMAIL_PURPOSES = {
   leave: { subject: "請假申請", label: "請假" },
@@ -825,17 +826,47 @@ const EMAIL_SYSTEM_PROMPT = [
   "1. 只寫正文。不要寫稱謂（例如「教授您好」），不要自我介紹，不要寫「敬祝教安」，不要署名。",
   "2. 保留學生提到的每一個事實（日期、原因、作業名稱、請求）。",
   "3. 不要加入學生沒有說的事實，例如日期、理由或證明文件。",
-  "4. 用二到四句話，語氣客氣但不卑微，不使用網路用語或表情符號，最後清楚說出希望老師怎麼回覆。"
+  "4. 句子要完整通順，用二到四句話，語氣客氣但不卑微，不使用網路用語或表情符號，最後清楚說出希望老師怎麼回覆。"
 ].join("\n");
 
-const EMAIL_EXAMPLE_USER = "信件目的：請假\n學生想說的話：下週三要去醫院回診 沒辦法去上課 可以請假嗎 我會自己補進度";
-const EMAIL_EXAMPLE_REPLY = "因下週三需要前往醫院回診，無法出席當天的課程，特此向您請假。當天的課程內容我會自行補上進度。造成您的不便，敬請見諒，懇請老師准假。";
+// One worked example per purpose. Tests showed the model copies wording from examples,
+// so each example uses a different situation from what students typically write.
+const EMAIL_EXAMPLES = {
+  leave: ["下週三要去醫院回診 沒辦法去上課 可以請假嗎", "因下週三需要前往醫院回診，無法出席當天的課程，特此向您請假，懇請老師准假。"],
+  extension: ["這週一直發燒 程式作業三來不及寫完 可以晚兩天交嗎", "由於這週持續發燒，程式作業三未能如期完成，想請問老師是否能讓我延後兩天繳交。"],
+  grade: ["小考二的分數好像少算了五分 想請老師幫忙確認", "小考二的成績似乎少計了五分，想請老師協助確認，謝謝老師。"],
+  meeting: ["想約老師時間討論期末專題 我週三下午有空", "想與老師約時間討論期末專題，我週三下午有空，不知老師是否方便。"],
+  question: ["作業二的第三題看不太懂 是要用迴圈寫嗎", "關於作業二的第三題，我對題意不太確定，想請教老師這一題是否需要使用迴圈完成。"],
+  other: ["上次上課把水壺忘在教室了 老師有看到嗎", "上次上課時我將水壺遺留在教室，想請問老師是否有看到。"]
+};
 
-function emailUserPrompt(purposeKey, notes) {
-  return `信件目的：${EMAIL_PURPOSES[purposeKey].label}\n學生想說的話：${notes.trim()}`;
+// Remove the opening address and internet slang that confused the model in tests.
+function emailPrepareNotes(notes) {
+  return notes
+    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, " ")
+    .replace(/\b(QQ|XD+|LOL|orz)\b/gi, " ")
+    .replace(/^\s*(老師|教授)[，,、！!~～\s]*/, "")
+    .replace(/^(抱歉|不好意思|對不起)(啦|喔|哦|耶)?[，,！!~～\s]*/, "$1，")
+    .replace(/(哈){2,}|[~～]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
-// Remove any greeting, self-introduction or signature the model adds despite the prompt.
+function emailMessages(purposeKey, notes) {
+  const ask = (key, text) => `信件目的：${EMAIL_PURPOSES[key].label}\n學生想說的話：${text} /no_think`;
+  const second = purposeKey === "question" ? "leave" : "question";
+  const messages = [{ role: "system", content: EMAIL_SYSTEM_PROMPT }];
+  for (const key of [purposeKey, second]) {
+    messages.push({ role: "user", content: ask(key, EMAIL_EXAMPLES[key][0]) }, { role: "assistant", content: EMAIL_EXAMPLES[key][1] });
+  }
+  messages.push({ role: "user", content: ask(purposeKey, emailPrepareNotes(notes)) });
+  return messages;
+}
+
+function emailStripThinking(text) {
+  return text.replace(/<think>[\s\S]*?(<\/think>|$)/g, "").trim();
+}
+
 function emailCleanParagraph(text) {
   const lines = text.replace(/\r/g, "").split("\n").map(l => l.trim());
   const kept = [];
@@ -930,9 +961,6 @@ function initializeEmailHelper(root) {
       } catch { /* conversion is a safeguard; keep going without it */ }
     }
     const gpu = await webgpuInfo();
-    if (!gpu && modelId.includes("1.5B")) {
-      throw new Error("The 1.5B model needs WebGPU, which this browser does not offer. Choose the 0.5B model.");
-    }
     const device = gpu ? "webgpu" : "wasm";
     const dtype = gpu ? (gpu.f16 ? "q4f16" : "q4") : "q4";
     const files = new Map();
@@ -958,7 +986,7 @@ function initializeEmailHelper(root) {
   function readForm() {
     const data = new FormData(form);
     const get = k => String(data.get(k) || "").trim();
-    return { prof: get("prof"), title: get("title"), course: get("course"), purpose: get("purpose"), name: get("name"), sid: get("sid"), dept: get("dept"), notes: get("notes"), model: get("model") };
+    return { prof: get("prof"), title: get("title"), course: get("course"), purpose: get("purpose"), name: get("name"), sid: get("sid"), dept: get("dept"), notes: get("notes") };
   }
 
   function show(f, paragraph) {
@@ -983,31 +1011,25 @@ function initializeEmailHelper(root) {
     busy = true;
     generateBtn.disabled = againBtn.disabled = true;
     try {
-      await loadModel(f.model);
+      await loadModel(EMAIL_MODEL_ID);
       status.textContent = "Writing…";
-      const messages = [
-        { role: "system", content: EMAIL_SYSTEM_PROMPT },
-        { role: "user", content: EMAIL_EXAMPLE_USER },
-        { role: "assistant", content: EMAIL_EXAMPLE_REPLY },
-        { role: "user", content: emailUserPrompt(f.purpose, f.notes) }
-      ];
+      const messages = emailMessages(f.purpose, f.notes);
       let streamed = "";
       const streamer = new lib.TextStreamer(generator.tokenizer, {
         skip_prompt: true,
         skip_special_tokens: true,
-        callback_function: piece => { streamed += piece; show(f, toTraditional(streamed).trim() || "…"); }
+        callback_function: piece => { streamed += piece; show(f, toTraditional(emailStripThinking(streamed)) || "…"); }
       });
       const started = performance.now();
       const output = await generator(messages, {
-        max_new_tokens: 220,
+        max_new_tokens: 200,
         do_sample: sample,
-        temperature: sample ? 0.8 : undefined,
-        top_p: sample ? 0.9 : undefined,
-        repetition_penalty: 1.1,
+        temperature: sample ? 0.7 : undefined,
+        top_p: sample ? 0.8 : undefined,
         streamer
       });
       const raw = output[0].generated_text.at(-1).content;
-      const paragraph = emailCleanParagraph(toTraditional(raw));
+      const paragraph = emailCleanParagraph(toTraditional(emailStripThinking(raw)));
       show(f, paragraph || "【模型沒有產生內容，請再試一次或自行填寫】");
       status.textContent = `Done in ${((performance.now() - started) / 1000).toFixed(1)} seconds. You can edit the body before copying it.`;
     } catch (err) {

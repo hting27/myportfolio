@@ -5,7 +5,7 @@ const WORKS = [
     type: "tool",
     title: "Email to Professor Helper",
     summary: "Turns a casual note into a polite Traditional Chinese email to a professor, using an LLM that runs in your browser.",
-    tags: ["LLM", "Transformers.js", "Qwen2.5", "JavaScript"],
+    tags: ["LLM", "Transformers.js", "Qwen3", "JavaScript"],
     date: "2026-12-20",
     link: "works/professor-email-helper.html"
   },
