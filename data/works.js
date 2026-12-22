@@ -1,6 +1,15 @@
 // Data for all projects and notes. To add an entry, insert it at the top of the array (see CLAUDE.md).
 const WORKS = [
   {
+    id: "professor-email-helper",
+    type: "tool",
+    title: "Email to Professor Helper",
+    summary: "Turns a casual note into a polite Traditional Chinese email to a professor, using an LLM that runs in your browser.",
+    tags: ["LLM", "Transformers.js", "Qwen3", "JavaScript"],
+    date: "2026-12-20",
+    link: "works/professor-email-helper.html"
+  },
+  {
     id: "youbike-availability-forecast",
     type: "tool",
     title: "Will There Still Be a Bike? YouBike Availability Forecast",

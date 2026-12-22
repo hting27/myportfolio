@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg?v=pudding-20261203">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Email to Professor Helper | Tai Hsiang Ting</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500&family=Noto+Serif+TC:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css?v=email-20261220">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="../index.html">Tai Hsiang Ting</a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../index.html">Home</a>
+        <a href="../projects.html" aria-current="page">Projects</a>
+        <a href="../contact.html">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <article class="detail detail--project">
+      <a class="back" href="../projects.html#tools">Back to Projects</a>
+      <span class="detail__type">Tool</span>
+      <h1>Email to Professor Helper</h1>
+      <p class="detail__meta">LLM, Transformers.js, Qwen3, JavaScript</p>
+
+      <h2>Overview</h2>
+      <p>Students in Taiwan often need to email a professor to ask for leave, request an extension or ask about a grade, and the expected format is fairly strict: a proper greeting, a self-introduction with the course and student ID, a clear request and a formal closing. This tool turns a casual note written in everyday Chinese into a complete, polite Traditional Chinese email.</p>
+      <p>A small language model runs entirely in your browser, so nothing you type is uploaded and no API key is needed. The model, about 930 MB, downloads the first time and is then cached by the browser.</p>
+
+      <section id="interactive-demo" aria-labelledby="email-title">
+        <h2 id="email-title">Try It</h2>
+        <div class="email-helper" data-email-helper>
+          <form class="email-helper__form" data-email-form novalidate>
+            <div class="email-helper__grid">
+              <label>Professor’s family name
+                <input name="prof" autocomplete="off" placeholder="例如：王" required>
+              </label>
+              <label>Title
+                <select name="title">
+                  <option value="教授">教授 (Professor)</option>
+                  <option value="老師">老師 (Teacher)</option>
+                </select>
+              </label>
+              <label>Course
+                <input name="course" autocomplete="off" placeholder="例如：生成式 AI 導論">
+              </label>
+              <label>Purpose
+                <select name="purpose">
+                  <option value="leave">Ask for leave (請假)</option>
+                  <option value="extension">Request an extension (延後繳交)</option>
+                  <option value="grade">Ask about a grade (成績疑問)</option>
+                  <option value="meeting">Request a meeting (預約面談)</option>
+                  <option value="question">Ask a course question (課程問題)</option>
+                  <option value="other">Other (其他)</option>
+                </select>
+              </label>
+              <label>Your name
+                <input name="name" autocomplete="off" placeholder="例如：戴湘庭">
+              </label>
+              <label>Student ID
+                <input name="sid" autocomplete="off" placeholder="例如：M11400000">
+              </label>
+              <label class="email-helper__wide">Department and year
+                <input name="dept" autocomplete="off" placeholder="例如：電機工程所碩一">
+              </label>
+              <label class="email-helper__wide">What you want to say, in your own words
+                <textarea name="notes" rows="4" placeholder="例如：下週三要去醫院回診 沒辦法去上課 可以請假嗎 我會自己補進度" required></textarea>
+              </label>
+            </div>
+            <div class="email-helper__actions">
+              <button type="submit" data-email-generate>Write the email</button>
+              <button type="button" data-email-again disabled>Try another version</button>
+            </div>
+            <p class="email-helper__status" data-email-status role="status">The model loads the first time you write an email.</p>
+            <progress class="email-helper__progress" data-email-progress max="100" value="0" hidden></progress>
+          </form>
+
+          <div class="email-helper__result" data-email-result hidden>
+            <p class="email-helper__label">Subject</p>
+            <p class="email-helper__subject" data-email-subject></p>
+            <p class="email-helper__label">Body</p>
+            <textarea class="email-helper__body" data-email-body rows="14" aria-label="Email body, editable"></textarea>
+            <ul class="email-helper__checks" data-email-checks></ul>
+            <div class="email-helper__actions">
+              <button type="button" data-email-copy>Copy subject and body</button>
+              <a data-email-mailto href="#">Open in my mail app</a>
+            </div>
+            <p class="email-helper__hint">Only the middle paragraph is written by the model. Read it before sending: it can misunderstand you.</p>
+          </div>
+        </div>
+      </section>
+
+      <h2>Tech Stack</h2>
+      <ul>
+        <li>Qwen3 0.6B, a large language model, in 4-bit ONNX format, used in non-thinking mode</li>
+        <li>Transformers.js, which runs the model in the browser with WebGPU, or WebAssembly when WebGPU is unavailable</li>
+        <li>OpenCC (opencc-js), which converts any Simplified Chinese in the output into Taiwan Traditional Chinese</li>
+        <li>JavaScript, HTML and CSS, with no server</li>
+      </ul>
+
+      <h2>How It Works</h2>
+      <p><strong>Rules for the fixed parts:</strong> the subject line, greeting, self-introduction, thank-you line and signature follow a fixed format, so they are filled in by code from the form, never by the model.</p>
+      <p><strong>The model for the middle paragraph:</strong> before the note reaches the model, an opening “老師” and internet slang such as QQ, XD and emoji are removed. The model then receives a system prompt with four rules (body only, keep every fact, add no facts, two to four polite sentences), a worked example for the chosen purpose and one for a different purpose, and rewrites the note. Output is generated without random sampling, so the same input gives the same email; Try another version switches sampling on.</p>
+      <p><strong>Clean-up and checks:</strong> the output is converted to Traditional Chinese, and any greeting or signature the model adds anyway is removed. The tool then checks that every date and number in the note still appears in the email, and looks for missing details such as a leave request with no date, listing any problems under the email.</p>
+
+      <h2>Screenshots</h2>
+      <figure class="shot">
+        <img src="../images/professor-email-helper-1.jpg" alt="The form filled in with a casual leave request on the left, and the finished formal email with subject line, greeting, self-introduction, rewritten paragraph and signature on the right">
+        <figcaption>A casual note about missing class for an interview becomes a complete leave request.</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="../images/professor-email-helper-2.jpg" alt="A generated leave request with a warning below it saying the note has no date or time">
+        <figcaption>When the note leaves out a date, the tool flags it under the email.</figcaption>
+      </figure>
+
+      <h2>Reflections</h2>
+      <p>My first version used Qwen2.5 0.5B with one example. In testing it misread meaning (“I’ll borrow notes from a classmate” became “you may borrow my notes”), invented details such as a name and a score, and slipped into Simplified Chinese. The larger Qwen2.5 1.5B could not even load: on a GPU without half-precision support its file is about 1.8 GB and the browser ran out of memory. Switching to the newer Qwen3 0.6B, at a similar size, fixed most of the invented details.</p>
+      <p>Examples were a trade-off. With three fixed examples the model copied words from them, writing “lab report” when the student meant a final report, so each purpose now gets its own example with a deliberately different situation. Testing also showed it could swap a date for the one in its example, turning “next Thursday” into “next Wednesday”, so the example now uses a calendar date, weekday words are normalized first, and code checks that every date and number survives.</p>
+      <p>Small models are still unreliable with fixed formats, so code handles the format and the model handles only the wording. Running the model in the browser keeps students’ messages private and needs no server, at the cost of a large first download and slower writing on computers without WebGPU. The output can still be awkward, so the body stays editable and the page asks students to read it before sending.</p>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">© <span data-year></span> Tai Hsiang Ting</div>
+  </footer>
+
+  <script src="../data/works.js?v=email-20261220"></script>
+  <script src="../js/main.js?v=email-20261220"></script>
+</body>
+</html>

@@ -408,3 +408,28 @@ html:has(.photo-dialog[open]) { overflow: hidden; }
   .youbike-tool__input-row button { width: 100%; }
   .youbike-tool__verdict > strong { font-size: 1.8rem; }
 }
+
+/* ===== Email to Professor Helper：表單、產生結果與檢查提醒 ===== */
+.email-helper { margin: 20px 0; padding: 24px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+.email-helper__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 20px; }
+.email-helper__grid label { display: flex; flex-direction: column; gap: 6px; font-weight: 500; }
+.email-helper__wide { grid-column: 1 / -1; }
+.email-helper input, .email-helper select, .email-helper textarea { border: 1px solid var(--line); border-radius: 4px; padding: 10px 12px; background: var(--paper); color: var(--ink); font: inherit; font-weight: 400; min-width: 0; }
+.email-helper textarea { resize: vertical; line-height: 1.7; }
+.email-helper input::placeholder, .email-helper textarea::placeholder { color: var(--muted); opacity: 1; }
+.email-helper__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: 18px 0 8px; }
+.email-helper button { border: 1px solid var(--line); border-radius: 4px; padding: 9px 16px; background: var(--paper); color: var(--ink); font: inherit; cursor: pointer; }
+.email-helper button[data-email-generate] { background: var(--project); border-color: var(--project); color: var(--paper); font-weight: 500; }
+.email-helper button:disabled { opacity: 0.55; cursor: wait; }
+.email-helper__status, .email-helper__hint { color: var(--muted); font-size: 0.9rem; margin: 0; }
+.email-helper__progress { width: 100%; margin-top: 8px; accent-color: var(--project); }
+.email-helper__result { border-top: 1px solid var(--line); margin-top: 20px; padding-top: 20px; }
+.email-helper__label { color: var(--project); font-size: 0.9rem; font-weight: 500; margin: 0 0 4px; }
+.email-helper__subject { font-weight: 500; margin-bottom: 16px; }
+.email-helper__body { width: 100%; box-sizing: border-box; }
+.detail .email-helper__checks { margin: 12px 0 0; padding-left: 1.2em; color: var(--note); font-size: 0.95rem; }
+.email-helper__checks[hidden] { display: none; }
+@media (max-width: 560px) {
+  .email-helper { padding: 16px; }
+  .email-helper__grid { grid-template-columns: 1fr; }
+}

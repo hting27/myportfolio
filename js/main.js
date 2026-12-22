@@ -803,3 +803,273 @@ async function initializeYoubikeTool(root) {
 
 const youbikeTool = document.querySelector("[data-youbike-tool]");
 if (youbikeTool) initializeYoubikeTool(youbikeTool);
+
+// ===== Email to Professor Helper =====
+// Code fills in the fixed parts of the email; a small LLM (Qwen3 0.6B, run in the browser
+// with Transformers.js) rewrites only the student's note into the middle paragraph.
+const EMAIL_TRANSFORMERS_URL = "https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2";
+const EMAIL_OPENCC_URL = "https://cdn.jsdelivr.net/npm/opencc-js@1.4.2/dist/esm/cn2t.js";
+const EMAIL_MODEL_ID = "onnx-community/Qwen3-0.6B-ONNX";
+
+const EMAIL_PURPOSES = {
+  leave: { subject: "請假申請", label: "請假" },
+  extension: { subject: "作業延後繳交詢問", label: "延後繳交作業" },
+  grade: { subject: "成績疑問請教", label: "詢問成績" },
+  meeting: { subject: "預約面談時間", label: "預約和老師面談" },
+  question: { subject: "課程問題請教", label: "請教課程問題" },
+  other: { subject: "來信請教", label: "其他事情" }
+};
+
+const EMAIL_SYSTEM_PROMPT = [
+  "你是協助台灣大學生寫 email 給教授的助理。請把學生的口語內容改寫成一段正式、禮貌、簡潔的繁體中文 email 正文。",
+  "規則：",
+  "1. 只寫正文。不要寫稱謂（例如「教授您好」），不要自我介紹，不要寫「敬祝教安」，不要署名。",
+  "2. 保留學生提到的每一個事實（日期、原因、作業名稱、請求）。",
+  "3. 不要加入學生沒有說的事實，例如日期、理由或證明文件。",
+  "4. 句子要完整通順，用二到四句話，語氣客氣但不卑微，不使用網路用語或表情符號，最後清楚說出希望老師怎麼回覆。"
+].join("\n");
+
+// One worked example per purpose. Tests showed the model copies wording from examples,
+// so each example uses a different situation from what students typically write.
+const EMAIL_EXAMPLES = {
+  leave: ["12 月 5 日要去醫院回診 沒辦法去上課 可以請假嗎", "因 12 月 5 日需要前往醫院回診，無法出席當天的課程，特此向您請假，懇請老師准假。"],
+  extension: ["這週一直發燒 程式作業三來不及寫完 可以晚兩天交嗎", "由於這週持續發燒，程式作業三未能如期完成，想請問老師是否能讓我延後兩天繳交。"],
+  grade: ["小考二的分數好像少算了五分 想請老師幫忙確認", "小考二的成績似乎少計了五分，想請老師協助確認，謝謝老師。"],
+  meeting: ["想約老師時間討論期末專題 我週三下午有空", "想與老師約時間討論期末專題，我週三下午有空，不知老師是否方便。"],
+  question: ["作業二的第三題看不太懂 是要用迴圈寫嗎", "關於作業二的第三題，我對題意不太確定，想請教老師這一題是否需要使用迴圈完成。"],
+  other: ["上次上課把水壺忘在教室了 老師有看到嗎", "上次上課時我將水壺遺留在教室，想請問老師是否有看到。"]
+};
+
+// Remove the opening address and internet slang that confused the model in tests.
+function emailPrepareNotes(notes) {
+  return notes
+    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, " ")
+    .replace(/\b(QQ|XD+|LOL|orz)\b/gi, " ")
+    .replace(/^\s*(老師|教授)[，,、！!~～\s]*/, "")
+    .replace(/^(抱歉|不好意思|對不起)(啦|喔|哦|耶)?[，,！!~～\s]*/, "$1，")
+    .replace(/(哈){2,}|[~～]+/g, " ")
+    .replace(/(禮拜|星期|周)(?=[一二三四五六日天])/g, "週")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function emailMessages(purposeKey, notes) {
+  const ask = (key, text) => `信件目的：${EMAIL_PURPOSES[key].label}\n學生想說的話：${text} /no_think`;
+  const second = purposeKey === "question" ? "leave" : "question";
+  const messages = [{ role: "system", content: EMAIL_SYSTEM_PROMPT }];
+  for (const key of [purposeKey, second]) {
+    messages.push({ role: "user", content: ask(key, EMAIL_EXAMPLES[key][0]) }, { role: "assistant", content: EMAIL_EXAMPLES[key][1] });
+  }
+  messages.push({ role: "user", content: ask(purposeKey, emailPrepareNotes(notes)) });
+  return messages;
+}
+
+function emailStripThinking(text) {
+  return text.replace(/<think>[\s\S]*?(<\/think>|$)/g, "").trim();
+}
+
+function emailCleanParagraph(text) {
+  const lines = text.replace(/\r/g, "").split("\n").map(l => l.trim());
+  const kept = [];
+  for (const line of lines) {
+    if (!line) { if (kept.length && kept[kept.length - 1] !== "") kept.push(""); continue; }
+    if (/^(敬祝|此致|祝您|祝老師|順頌)/.test(line)) break;
+    if (/(敬上|謹上|拜上)$/.test(line) || /^(學生|Best|Regards)/i.test(line)) break;
+    if (/^(教安|順心|平安|安好)[。！]?$/.test(line)) break;
+    if (/(教授|老師|您)好[，,：:！!。]?$/.test(line) && line.length <= 12) continue;
+    if (/^(主旨|標題|Subject)[：:]/i.test(line)) continue;
+    kept.push(line.replace(/^(正文|內容)[：:]\s*/, ""));
+  }
+  while (kept.length && kept[kept.length - 1] === "") kept.pop();
+  return kept.join("\n").trim();
+}
+
+function emailAssemble(f, paragraph) {
+  const p = EMAIL_PURPOSES[f.purpose];
+  const who = [f.dept, f.name].filter(Boolean).join(" ");
+  const idPart = f.sid ? `（學號 ${f.sid}）` : "";
+  const subjectParts = [f.course ? `【${f.course}】` : "", p.subject, who || f.sid ? `－${[f.dept, f.name, f.sid].filter(Boolean).join(" ")}` : ""];
+  const intro = `我是${who || "【姓名】"}${idPart}${f.course ? `，目前修習您開設的「${f.course}」` : ""}。`;
+  const body = [
+    `${f.prof || "【姓氏】"}${f.title}您好：`,
+    "",
+    intro,
+    "",
+    paragraph,
+    "",
+    "感謝老師撥冗閱讀，如需補充資料，也請不吝告知。",
+    "",
+    "敬祝",
+    "教安",
+    "",
+    `學生 ${f.name || "【姓名】"} 敬上`,
+    [f.dept, f.sid ? `學號 ${f.sid}` : ""].filter(Boolean).join("　")
+  ].join("\n").trim();
+  return { subject: subjectParts.join(""), body };
+}
+
+// Dates and numbers the student wrote must survive the rewrite unchanged.
+function emailMissingFacts(notes, paragraph) {
+  const facts = emailPrepareNotes(notes).match(/[上下這本]?週[一二三四五六日天]|\d+/g) || [];
+  return [...new Set(facts)].filter(fact => !paragraph.includes(fact));
+}
+
+function emailChecks(f, paragraph) {
+  const checks = [];
+  const missing = emailMissingFacts(f.notes, paragraph);
+  if (missing.length) checks.push(`The email may have changed or dropped a date or number you wrote: ${missing.join("、")}. Check it, or try another version.`);
+  if (!f.prof) checks.push("Add the professor’s family name.");
+  if (!f.name) checks.push("Add your name.");
+  if (!f.sid) checks.push("Add your student ID; professors usually look you up by it.");
+  if (!f.course) checks.push("Add the course name so the professor knows which class you mean.");
+  const hasDate = /\d|[一二三四五六七八九十]月|週|周|星期|禮拜|今天|明天|後天|下週|下周|這週|本週|日期/.test(f.notes);
+  if ((f.purpose === "leave" || f.purpose === "extension" || f.purpose === "meeting") && !hasDate) {
+    checks.push("Your note has no date or time. Add when you will be absent, the new deadline you hope for, or times you are free.");
+  }
+  if (/【[^】]*】/.test(paragraph)) checks.push("Replace the parts in 【】 with real details.");
+  if (/[哈啦喔欸耶嗎啊]{2,}|XD|\bLOL\b|[\u{1F300}-\u{1FAFF}]/u.test(paragraph)) checks.push("The paragraph still sounds casual. Try another version or edit it.");
+  return checks;
+}
+
+function initializeEmailHelper(root) {
+  const find = sel => root.querySelector(sel);
+  const form = find("[data-email-form]");
+  const status = find("[data-email-status]");
+  const progress = find("[data-email-progress]");
+  const generateBtn = find("[data-email-generate]");
+  const againBtn = find("[data-email-again]");
+  const result = find("[data-email-result]");
+  const subjectEl = find("[data-email-subject]");
+  const bodyEl = find("[data-email-body]");
+  const checksEl = find("[data-email-checks]");
+  const copyBtn = find("[data-email-copy]");
+  const mailto = find("[data-email-mailto]");
+
+  let generator = null;
+  let loadedModel = "";
+  let lib = null;
+  let toTraditional = text => text;
+  let busy = false;
+
+  async function webgpuInfo() {
+    if (!navigator.gpu) return null;
+    try {
+      const adapter = await navigator.gpu.requestAdapter();
+      return adapter ? { f16: adapter.features.has("shader-f16") } : null;
+    } catch { return null; }
+  }
+
+  async function loadModel(modelId) {
+    if (generator && loadedModel === modelId) return;
+    if (!lib) {
+      status.textContent = "Loading the libraries…";
+      lib = await import(EMAIL_TRANSFORMERS_URL);
+      try {
+        const OpenCC = await import(EMAIL_OPENCC_URL);
+        toTraditional = OpenCC.Converter({ from: "cn", to: "twp" });
+      } catch { /* conversion is a safeguard; keep going without it */ }
+    }
+    const gpu = await webgpuInfo();
+    const device = gpu ? "webgpu" : "wasm";
+    const dtype = gpu ? (gpu.f16 ? "q4f16" : "q4") : "q4";
+    const files = new Map();
+    progress.hidden = false;
+    progress.value = 0;
+    status.textContent = `Downloading the model (${device === "webgpu" ? "WebGPU" : "WebAssembly, slower"}). This happens only once.`;
+    generator = await lib.pipeline("text-generation", modelId, {
+      device, dtype,
+      progress_callback: info => {
+        if (info.status === "progress" && info.total) {
+          files.set(info.file, [info.loaded, info.total]);
+          let loaded = 0, total = 0;
+          for (const [l, t] of files.values()) { loaded += l; total += t; }
+          progress.value = Math.round((loaded / total) * 100);
+          status.textContent = `Downloading the model: ${Math.round(loaded / 1e6)} of ${Math.round(total / 1e6)} MB`;
+        }
+      }
+    });
+    loadedModel = modelId;
+    progress.hidden = true;
+  }
+
+  function readForm() {
+    const data = new FormData(form);
+    const get = k => String(data.get(k) || "").trim();
+    return { prof: get("prof"), title: get("title"), course: get("course"), purpose: get("purpose"), name: get("name"), sid: get("sid"), dept: get("dept"), notes: get("notes") };
+  }
+
+  function show(f, paragraph) {
+    const email = emailAssemble(f, paragraph);
+    subjectEl.textContent = email.subject;
+    bodyEl.value = email.body;
+    const checks = emailChecks(f, paragraph);
+    checksEl.innerHTML = "";
+    for (const c of checks) {
+      const li = document.createElement("li");
+      li.textContent = c;
+      checksEl.append(li);
+    }
+    checksEl.hidden = checks.length === 0;
+    result.hidden = false;
+  }
+
+  async function run(sample) {
+    if (busy) return;
+    const f = readForm();
+    if (!f.notes) { status.textContent = "Write what you want to say first."; form.notes.focus(); return; }
+    busy = true;
+    generateBtn.disabled = againBtn.disabled = true;
+    try {
+      await loadModel(EMAIL_MODEL_ID);
+      status.textContent = "Writing…";
+      const messages = emailMessages(f.purpose, f.notes);
+      let streamed = "";
+      const streamer = new lib.TextStreamer(generator.tokenizer, {
+        skip_prompt: true,
+        skip_special_tokens: true,
+        callback_function: piece => { streamed += piece; show(f, toTraditional(emailStripThinking(streamed)) || "…"); }
+      });
+      const started = performance.now();
+      const output = await generator(messages, {
+        max_new_tokens: 200,
+        do_sample: sample,
+        temperature: sample ? 0.7 : undefined,
+        top_p: sample ? 0.8 : undefined,
+        streamer
+      });
+      const raw = output[0].generated_text.at(-1).content;
+      const paragraph = emailCleanParagraph(toTraditional(emailStripThinking(raw)));
+      show(f, paragraph || "【模型沒有產生內容，請再試一次或自行填寫】");
+      status.textContent = `Done in ${((performance.now() - started) / 1000).toFixed(1)} seconds. You can edit the body before copying it.`;
+    } catch (err) {
+      progress.hidden = true;
+      status.textContent = `Something went wrong: ${err.message || err}`;
+    } finally {
+      busy = false;
+      generateBtn.disabled = false;
+      againBtn.disabled = !generator;
+    }
+  }
+
+  form.addEventListener("submit", e => { e.preventDefault(); run(false); });
+  againBtn.addEventListener("click", () => run(true));
+
+  copyBtn.addEventListener("click", async () => {
+    const text = `${subjectEl.textContent}\n\n${bodyEl.value}`;
+    try {
+      await navigator.clipboard.writeText(text);
+      copyBtn.textContent = "Copied";
+    } catch {
+      bodyEl.select();
+      copyBtn.textContent = "Press Ctrl+C to copy";
+    }
+    setTimeout(() => (copyBtn.textContent = "Copy subject and body"), 2000);
+  });
+
+  mailto.addEventListener("click", () => {
+    mailto.href = `mailto:?subject=${encodeURIComponent(subjectEl.textContent)}&body=${encodeURIComponent(bodyEl.value)}`;
+  });
+}
+
+const emailHelper = document.querySelector("[data-email-helper]");
+if (emailHelper) initializeEmailHelper(emailHelper);
